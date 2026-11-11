@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign cockpit — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('campaigns');
+  if (!me) return;
+  const campaign = new URLSearchParams(location.search).get('campaign') || 'new-year-2027';
+  const [d, state] = [await api('/api/derived'), await api('/api/state')];
+  const c = (d.campaigns || []).find((x) => x.name === campaign) || { name: campaign, leads: 0, signups7d: 0, deals: 0, revenue: 0 };
+  const touches = (state.attribution || []).filter((t) => t.campaign === campaign);
+  const memberIds = new Set((state.campaignMembers || []).filter((m) => m.campaignId === 2).map((m) => m.contactId));
+  const emailsSent = (state.emailOutbox || []).filter((e) => memberIds.has(e.contactId));
+  const posts = (state.postizPosts || []).filter((p) => JSON.stringify(p.posts || []).includes(`utm_campaign=${campaign}`));
+
+  document.getElementById('page-title').textContent = `Cockpit — ${campaign}`;
+  document.getElementById('page-body').innerHTML = `
+    <div class="cards">
+      <div class="card stat"><div class="num">${touches.length}</div><div class="lbl">Publish touches</div></div>
+      <div class="card stat"><div class="num">${c.leads}</div><div class="lbl">Leads</div></div>
+      <div class="card stat"><div class="num">${c.deals}</div><div class="lbl">Deals won</div></div>
+      <div class="card stat"><div class="num">${inr(c.revenue)}</div><div class="lbl">Revenue</div></div>
+    </div>
+
+    <div class="section-title">Nurture sequence</div>
+    <div class="card">
+      ${memberIds.size ? `${memberIds.size} contact(s) enrolled · ${emailsSent.length} nurture email(s) sent.
+        <span class="badge ${emailsSent.length >= memberIds.size ? 'green' : 'amber'}">${emailsSent.length >= memberIds.size ? 'on track' : 'sending'}</span>
+        <div style="margin-top:8px;color:var(--ink-soft);font-size:12.5px">Sequence emails are edited in Mautic; sends run daily 08:00 IST.</div>`
+      : `<div class="empty"><strong>Nobody enrolled yet</strong>Sign-ups from the landing page are enrolled automatically.</div>`}
+    </div>
+
+    <div class="section-title">Scheduled content (${posts.length})</div>
+    <div class="card">
+      ${posts.length ? `<table class="data"><thead><tr><th>Post</th><th>Channels</th><th>Status</th><th>Date</th></tr></thead><tbody>
+        ${posts.map((p) => `<tr><td>${esc(String((p.posts && p.posts[0] && p.posts[0].content) || '').slice(0, 90))}…</td>
+          <td>${(p.posts || []).map((x) => esc(x.integration)).join(', ')}</td>
+          <td><span class="badge ${p.status === 'published' ? 'green' : 'neutral'}">${esc(p.status)}</span></td>
+          <td>${esc(p.date || p.publishedAt || '—')}</td></tr>`).join('')}
+      </tbody></table>
+      <div style="margin-top:10px;color:var(--ink-soft);font-size:12.5px">Approval rule: AI-drafted posts are never auto-published — approve in Postiz before the Sunday 18:00 IST schedule.</div>`
+      : `<div class="empty"><strong>No posts scheduled for this campaign</strong>The weekly scheduler (Sun 18:00 IST) creates 4 IG/FB posts with UTM links.</div>`}
+    </div>
+
+    <div class="section-title">Funnel</div>
+    <div class="card">
+      <table class="data"><tbody>
+        <tr><td>Post published (touch)</td><td>${touches.length}</td></tr>
+        <tr><td>Landing-page sign-ups</td><td>${c.leads}</td></tr>
+        <tr><td>Deals won</td><td>${c.deals}</td></tr>
+        <tr><td><b>Revenue attributed</b></td><td><b>${inr(c.revenue)}</b></td></tr>
+      </tbody></table>
+    </div>`;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaigns — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('campaigns');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Campaigns';
+  const d = await api('/api/derived');
+  document.getElementById('page-body').innerHTML = d.campaigns.length ? `
+    <table class="data"><thead><tr><th>Campaign</th><th>Leads</th><th>Sign-ups (7d)</th><th>Deals won</th><th>Revenue</th><th></th></tr></thead><tbody>
+      ${d.campaigns.map((c) => `<tr>
+        <td><b>${esc(c.name)}</b></td><td>${c.leads}</td><td>${c.signups7d}</td>
+        <td>${c.deals}</td><td>${inr(c.revenue)}</td>
+        <td><a href="/cockpit.html?campaign=${encodeURIComponent(c.name)}">Open cockpit →</a></td>
+      </tr>`).join('')}
+    </tbody></table>` : `
+    <div class="empty"><strong>No campaigns yet</strong>
+      When a campaign form starts capturing leads (e.g. the January challenge), it appears here with its funnel.
+      <div style="margin-top:10px"><a class="btn ghost" href="/join.html" target="_blank">Preview the campaign landing page</a></div>
+    </div>`;
+})();
+</script>
+</body>
+</html>
