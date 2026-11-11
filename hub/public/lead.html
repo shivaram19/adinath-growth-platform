@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('leads');
+  if (!me) return;
+  const id = new URLSearchParams(location.search).get('id');
+  const [d, state] = [await api('/api/derived'), await api('/api/state')];
+  const p = (d.leads.all || []).find((x) => x.id === id);
+  if (!p) {
+    document.getElementById('page-body').innerHTML = `<div class="empty"><strong>Lead not found</strong><a href="/leads.html">Back to pipeline</a></div>`;
+    return;
+  }
+  const cf = p.customFields || {};
+  const email = (p.emails && p.emails[0] && (p.emails[0].email || p.emails[0])) || '';
+  const phoneDigits = String((p.phones && p.phones[0] && (p.phones[0].phone || p.phones[0])) || '').replace(/\D/g, '');
+  const contact = (state.mauticContacts || []).find((c) => c.email && c.email === email);
+  const events = [{ title: 'Lead captured', when: p.createdAt, body: `Source: ${cf['Lead Source'] || 'unknown'}${cf.Campaign ? ' · Campaign: ' + cf.Campaign : ''}` }];
+  const wa = (state.outbox || []).filter((m) => phoneDigits && m.to.replace(/\D/g, '').includes(phoneDigits));
+  for (const m of wa) events.push({ title: 'WhatsApp message sent', when: m.sentAt, body: m.text });
+  if (contact && (state.campaignMembers || []).some((m) => m.contactId === contact.id)) {
+    events.push({ title: 'Enrolled in nurture campaign', when: p.createdAt, body: `Mautic contact #${contact.id} · tags: ${(contact.tags || []).join(', ') || 'none'}` });
+  }
+  for (const e of (state.emailOutbox || []).filter((e) => contact && e.contactId === contact.id)) {
+    events.push({ title: `Nurture email #${e.emailId} sent`, when: e.sentAt, body: `To ${e.to}` });
+  }
+  for (const deal of (state.deals || []).filter((x) => x.personId === p.id)) {
+    events.push({ title: `Deal won — ${inr(deal.amount)}`, when: deal.wonAt, body: `${deal.campaign} · moved to Enrolled` });
+  }
+  events.sort((a, b) => new Date(a.when) - new Date(b.when));
+
+  document.getElementById('page-title').textContent = p.name;
+  document.getElementById('page-body').innerHTML = `
+    <div class="cards">
+      <div class="card stat"><div class="lbl">Stage</div><div class="num" style="font-size:18px">${esc(cf['Stage'] || 'Lead')}</div></div>
+      <div class="card stat"><div class="lbl">Source</div><div class="num" style="font-size:18px">${esc(cf['Lead Source'] || '—')}</div></div>
+      <div class="card stat"><div class="lbl">Campaign</div><div class="num" style="font-size:18px">${esc(cf.Campaign || '—')}</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      ${email ? `<div>✉ ${esc(email)}</div>` : ''}
+      ${p.phones && p.phones[0] ? `<div style="margin-top:4px">📱 ${esc(p.phones[0].phone || p.phones[0])}</div>` : ''}
+      <div style="margin-top:8px;color:var(--ink-soft);font-size:12.5px">Editing contact fields happens in Twenty CRM — this page is the read-only timeline. <span class="badge neutral">Twenty</span></div>
+    </div>
+    <div class="section-title">Timeline</div>
+    <ul class="timeline">
+      ${events.map((e) => `<li><div class="t-title">${esc(e.title)}</div>
+        <div class="t-when">${timeAgo(e.when)}</div>
+        ${e.body ? `<div class="t-body">${esc(e.body)}</div>` : ''}</li>`).join('')}
+    </ul>`;
+})();
+</script>
+</body>
+</html>

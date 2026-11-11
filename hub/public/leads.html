@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leads — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('leads');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Leads';
+  const d = await api('/api/derived');
+  const EMPTY_HINTS = {
+    Lead: 'No leads yet — connect WhatsApp or share a campaign link to start capturing.',
+    Qualified: 'Qualify leads from the Lead column after your first conversation.',
+    Enrolled: 'Enrolled members appear here once a deal is won.',
+  };
+  document.getElementById('page-body').innerHTML = `
+    <div class="kanban">
+      ${d.leads.stages.map((s) => {
+        const list = d.leads.byStage[s] || [];
+        return `<div class="kcol"><h3>${s}<span class="count">${list.length}</span></h3>
+          ${list.length ? list.map((p) => {
+            const src = p.customFields && p.customFields['Lead Source'];
+            const camp = p.customFields && p.customFields.Campaign;
+            return `<div class="kcard" onclick="location.href='/lead.html?id=${encodeURIComponent(p.id)}'">
+              <div class="name">${esc(p.name)}</div>
+              <div class="meta">${timeAgo(p.createdAt)} · ${esc(src || 'unknown source')}</div>
+              <div class="tags">${camp ? `<span class="badge neutral">${esc(camp)}</span>` : ''}</div>
+            </div>`;
+          }).join('') : `<div class="empty"><strong>No leads here</strong>${EMPTY_HINTS[s]}</div>`}
+        </div>`;
+      }).join('')}
+    </div>`;
+})();
+</script>
+</body>
+</html>
