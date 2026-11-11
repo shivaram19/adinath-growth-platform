@@ -1,0 +1,119 @@
+{
+  "name": "Campaign Form Capture",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campaign-form",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a4000000-0000-4000-8000-0000000000a4",
+      "name": "Campaign Form Webhook",
+      "webhookId": "b4000000-0000-4000-8000-000000000004",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n webhook items wrap the payload under `body`\nconst m = $input.first().json.body || $input.first().json;\nconst fields = m.fields || m;\nreturn [{\n  json: {\n    name: fields.name || \"Campaign Lead\",\n    email: fields.email || \"\",\n    phone: fields.phone || \"\",\n    campaign: fields.campaign || \"new-year-2027\",\n  }\n}];"
+      },
+      "id": "a4000000-0000-4000-8000-0000000000b4",
+      "name": "Normalize Form Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_MAUTIC_URL || $env.MAUTIC_BASE_URL }}/api/contacts/new",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ email: $json.email, name: $json.name, phone: $json.phone, tags: [$json.campaign] }) }}"
+      },
+      "id": "a4000000-0000-4000-8000-0000000000c4",
+      "name": "Create Mautic Contact",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_MAUTIC_URL || $env.MAUTIC_BASE_URL }}/api/campaigns/2/contact/{{ $('Create Mautic Contact').item.json.contact.id }}/add",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({}) }}"
+      },
+      "id": "a4000000-0000-4000-8000-0000000000d4",
+      "name": "Enroll in Nurture Campaign",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 180]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_TWENTY_GRAPHQL_URL || $env.TWENTY_GRAPHQL_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.TWENTY_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ query: \"mutation CreatePerson($input: PersonCreateInput!) { createPerson(data: $input) { id name } }\", variables: { input: { name: $json.name, emails: { primaryEmail: $json.email }, phones: { primaryPhoneNumber: $json.phone }, customFields: { \"Lead Source\": \"campaign\", \"Campaign\": $json.campaign } } } }) }}"
+      },
+      "id": "a4000000-0000-4000-8000-0000000000e4",
+      "name": "Create Person in Twenty",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 420]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $json.phone, text: `Namaste ${$json.name}! You are registered for the Adinath 21-Day Challenge (${$json.campaign}). We will email you the details shortly. - Adinath Yoga` }) }}"
+      },
+      "id": "a4000000-0000-4000-8000-0000000000f4",
+      "name": "Send WhatsApp Confirmation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 600]
+    }
+  ],
+  "connections": {
+    "Campaign Form Webhook": {
+      "main": [[{ "node": "Normalize Form Lead", "type": "main", "index": 0 }]]
+    },
+    "Normalize Form Lead": {
+      "main": [
+        [
+          { "node": "Create Mautic Contact", "type": "main", "index": 0 },
+          { "node": "Create Person in Twenty", "type": "main", "index": 0 },
+          { "node": "Send WhatsApp Confirmation", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Create Mautic Contact": {
+      "main": [[{ "node": "Enroll in Nurture Campaign", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "pinData": {}
+}

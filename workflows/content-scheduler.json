@@ -1,0 +1,79 @@
+{
+  "name": "Content Scheduler",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 18 * * 0" }
+          ]
+        }
+      },
+      "id": "a6000000-0000-4000-8000-0000000000a6",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-content",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a6000000-0000-4000-8000-0000000000b6",
+      "name": "Test Content Webhook",
+      "webhookId": "b6000000-0000-4000-8000-000000000006",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 380]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Build the 4 weekly posts for the campaign. In production the captions come\n// from the approved content calendar; the UTM builder below is the contract\n// that makes every sign-up attributable (consumed by post-attribution + Phase 3).\nconst CAMPAIGN = \"new-year-2027\";\nconst TOPICS = [\n  \"Day 1-7: Why resolutions fail (and how breathwork fixes it)\",\n  \"Meet your breath: a 5-minute morning practice\",\n  \"Student story: how 21 days changed my mornings\",\n  \"Challenge starts soon - early-bird seats filling\",\n];\nconst base = \"https://adinath.mydomainbook.com/join\";\nreturn TOPICS.map((topic, i) => {\n  const link = `${base}?utm_source=instagram&utm_medium=social&utm_campaign=${CAMPAIGN}&utm_content=wk${i + 1}`;\n  return { json: {\n    caption: `${topic}\\n\\nJoin the 21-Day Challenge: ${link}`,\n    link,\n    date: $now.plus({ days: i + 1 }).toISO(),\n  }};\n});"
+      },
+      "id": "a6000000-0000-4000-8000-0000000000c6",
+      "name": "Build Week Posts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_POSTIZ_URL || $env.POSTIZ_BASE_URL }}/public/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{ $env.POSTIZ_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ type: \"schedule\", date: $json.date, posts: [{ integration: \"instagram\", content: $json.caption }, { integration: \"facebook\", content: $json.caption }] }) }}"
+      },
+      "id": "a6000000-0000-4000-8000-0000000000d6",
+      "name": "Schedule in Postiz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Build Week Posts", "type": "main", "index": 0 }]]
+    },
+    "Test Content Webhook": {
+      "main": [[{ "node": "Build Week Posts", "type": "main", "index": 0 }]]
+    },
+    "Build Week Posts": {
+      "main": [[{ "node": "Schedule in Postiz", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

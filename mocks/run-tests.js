@@ -107,7 +107,8 @@ async function post(url, body) {
   await post(`${N8N}/webhook/test-digest`, {});
   const digest = await waitFor('digest in outbox', async () => {
     const s = await getJson(`${GHOST}/state`);
-    return s.outbox.find((o) => o.text && o.text.startsWith('New leads')) || null;
+    // name-scoped so a digest from an earlier suite/schedule run can't false-match
+    return s.outbox.find((o) => o.text && o.text.startsWith('New leads') && o.text.includes('Riya Sharma')) || null;
   });
   check('daily-digest flow ran and sent digest', !!digest, 'no digest in outbox within 15s');
   if (digest) {

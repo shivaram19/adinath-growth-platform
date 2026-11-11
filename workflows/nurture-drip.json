@@ -1,0 +1,87 @@
+{
+  "name": "Nurture Drip",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 8 * * *" }
+          ]
+        }
+      },
+      "id": "a5000000-0000-4000-8000-0000000000a5",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-nurture",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a5000000-0000-4000-8000-0000000000b5",
+      "name": "Test Nurture Webhook",
+      "webhookId": "b5000000-0000-4000-8000-000000000005",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 380]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.MOCK_MAUTIC_URL || $env.MAUTIC_BASE_URL }}/api/campaigns/2/members"
+      },
+      "id": "a5000000-0000-4000-8000-0000000000c5",
+      "name": "Get Campaign Members",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const members = $input.first().json.members || [];\nif (!members.length) return [{ json: { contactId: null, skip: true } }];\nreturn members.map((m) => ({ json: m }));"
+      },
+      "id": "a5000000-0000-4000-8000-0000000000d5",
+      "name": "Split Members",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_MAUTIC_URL || $env.MAUTIC_BASE_URL }}/api/emails/3/send/contact/{{ $json.contactId }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({}) }}"
+      },
+      "id": "a5000000-0000-4000-8000-0000000000e5",
+      "name": "Send Nurture Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Get Campaign Members", "type": "main", "index": 0 }]]
+    },
+    "Test Nurture Webhook": {
+      "main": [[{ "node": "Get Campaign Members", "type": "main", "index": 0 }]]
+    },
+    "Get Campaign Members": {
+      "main": [[{ "node": "Split Members", "type": "main", "index": 0 }]]
+    },
+    "Split Members": {
+      "main": [[{ "node": "Send Nurture Email", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

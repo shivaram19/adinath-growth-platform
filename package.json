@@ -7,6 +7,7 @@
     "mock": "node mocks/ghost.js",
     "n8n": "n8n start",
     "simulate": "node mocks/run-tests.js",
+    "simulate2": "node mocks/run-tests-phase2.js",
     "import-workflows": "n8n import:workflow --input=workflows/"
   },
   "dependencies": {

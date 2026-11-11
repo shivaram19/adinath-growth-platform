@@ -21,7 +21,7 @@ const path = require('path');
 const PORT = Number(process.env.GHOST_PORT || 8765);
 const N8N_BASE = process.env.N8N_BASE || 'http://localhost:5678';
 const DATA_DIR = path.join(__dirname, 'data');
-for (const f of ['persons.json', 'outbox.json', 'webhooks.json']) {
+for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json']) {
   const p = path.join(DATA_DIR, f);
   if (!fs.existsSync(p)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -170,8 +170,141 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  // ============ Mautic API surface (Marketing domain) ============
+  if (url.pathname === '/api/contacts/new' && req.method === 'POST') {
+    const contacts = load('mautic_contacts.json');
+    const existing = contacts.find((c) => c.email === body.email);
+    if (existing) {
+      existing.tags = [...new Set([...(existing.tags || []), ...(body.tags || [])])];
+      existing.name = body.name || existing.name;
+      save('mautic_contacts.json', contacts);
+      return json(200, { contact: { id: existing.id, fields: { email: existing.email, name: existing.name, tags: existing.tags } } });
+    }
+    const contact = { id: contacts.length + 1, email: body.email, name: body.name || 'Unknown', phone: body.phone || '', tags: body.tags || [] };
+    contacts.push(contact);
+    save('mautic_contacts.json', contacts);
+    console.log(`[ghost] Mautic contact created: ${contact.email} (tags=${contact.tags.join(',') || 'none'})`);
+    return json(200, { contact: { id: contact.id, fields: { email: contact.email, name: contact.name, tags: contact.tags } } });
+  }
+  const contactGet = url.pathname.match(/^\/api\/contacts\/(\d+)$/);
+  if (contactGet) {
+    const c = load('mautic_contacts.json').find((x) => x.id === Number(contactGet[1]));
+    return c ? json(200, { contact: c }) : json(404, { error: 'contact not found' });
+  }
+  const campAdd = url.pathname.match(/^\/api\/campaigns\/(\d+)\/contact\/(\d+)\/add$/);
+  if (campAdd && req.method === 'POST') {
+    const members = load('campaign_members.json');
+    if (!members.find((m) => m.campaignId === Number(campAdd[1]) && m.contactId === Number(campAdd[2]))) {
+      members.push({ campaignId: Number(campAdd[1]), contactId: Number(campAdd[2]), addedAt: new Date().toISOString() });
+      save('campaign_members.json', members);
+      console.log(`[ghost] contact ${campAdd[2]} enrolled in campaign ${campAdd[1]}`);
+    }
+    return json(200, { success: true });
+  }
+  const campMembers = url.pathname.match(/^\/api\/campaigns\/(\d+)\/members$/);
+  if (campMembers) {
+    const members = load('campaign_members.json').filter((m) => m.campaignId === Number(campMembers[1]));
+    return json(200, { members: members.map((m) => ({ contactId: m.contactId })) });
+  }
+  const emailSend = url.pathname.match(/^\/api\/emails\/(\d+)\/send\/contact\/(\d+)$/);
+  if (emailSend && req.method === 'POST') {
+    const contacts = load('mautic_contacts.json');
+    const c = contacts.find((x) => x.id === Number(emailSend[2]));
+    const out = load('email_outbox.json');
+    out.push({ to: c ? c.email : `contact-${emailSend[2]}@unknown`, emailId: Number(emailSend[1]), contactId: Number(emailSend[2]), sentAt: new Date().toISOString() });
+    save('email_outbox.json', out);
+    console.log(`[ghost] Mautic email ${emailSend[1]} sent to contact ${emailSend[2]} (${c?.email})`);
+    return json(200, { success: true });
+  }
+
+  // ============ Postiz API surface (Publishing domain) ============
+  if (url.pathname === '/public/v1/channels') {
+    return json(200, { channels: [{ id: 'instagram', name: 'Instagram' }, { id: 'facebook', name: 'Facebook' }] });
+  }
+  if (url.pathname === '/public/v1/posts' && req.method === 'POST') {
+    const posts = load('postiz_posts.json');
+    const entry = { id: `post-${posts.length + 1}`, status: 'scheduled', date: body.date, posts: body.posts || [], createdAt: new Date().toISOString() };
+    posts.push(entry);
+    save('postiz_posts.json', posts);
+    console.log(`[ghost] Postiz post scheduled: ${entry.id} (${(entry.posts || []).length} channels)`);
+    return json(200, { id: entry.id, status: 'scheduled' });
+  }
+  if (url.pathname === '/postiz/webhook' && req.method === 'POST') {
+    const hooks = load('postiz_hooks.json');
+    hooks.push({ url: body.url, events: ['post.published'] });
+    save('postiz_hooks.json', hooks);
+    return json(200, { webhook: body });
+  }
+
+  // ============ Attribution store (until Metabase in Phase 3) ============
+  if (url.pathname === '/attribution' && req.method === 'POST') {
+    const touches = load('attribution.json');
+    const touch = { source: body.source || 'unknown', campaign: body.campaign || 'unknown', content: (body.content || '').slice(0, 200), recordedAt: new Date().toISOString() };
+    touches.push(touch);
+    save('attribution.json', touches);
+    console.log(`[ghost] attribution touch: source=${touch.source} campaign=${touch.campaign}`);
+    return json(200, { recorded: true });
+  }
+
+  // ============ Simulator ============
+  if (url.pathname === '/simulate/form-submit' && req.method === 'POST') {
+    // Mirrors a Mautic landing-page form submission hitting the campaign-form webhook
+    try {
+      const payload = {
+        formId: 1,
+        fields: {
+          name: body.name || 'Campaign Lead',
+          email: body.email || `lead${Date.now()}@example.com`,
+          phone: body.phone || '',
+          campaign: body.campaign || 'new-year-2027',
+        },
+      };
+      const r = await fetch(`${N8N_BASE}/webhook/campaign-form`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
+      });
+      return json(r.status, { fired: 'campaign-form', n8nStatus: r.status });
+    } catch (err) {
+      console.error('[ghost] campaign-form fire failed:', err.message);
+      return json(502, { fired: 'campaign-form', error: err.message });
+    }
+  }
+  if (url.pathname === '/simulate/post-publish' && req.method === 'POST') {
+    // Marks a scheduled Postiz post published and fires its webhook per channel
+    try {
+      const posts = load('postiz_posts.json');
+      const post = posts.find((p) => p.id === body.postId);
+      if (!post) return json(404, { error: `no post ${body.postId}` });
+      post.status = 'published';
+      post.publishedAt = new Date().toISOString();
+      save('postiz_posts.json', posts);
+      const hooks = load('postiz_hooks.json');
+      const results = [];
+      for (const ch of post.posts || []) {
+        const payload = { event: 'post.published', post: { id: post.id, integration: ch.integration, content: ch.content || '' } };
+        for (const h of hooks) {
+          const r = await fetch(h.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+          results.push({ channel: ch.integration, status: r.status });
+        }
+      }
+      return json(200, { published: post.id, fired: results });
+    } catch (err) {
+      console.error('[ghost] post-publish simulate failed:', err.message);
+      return json(502, { error: err.message });
+    }
+  }
+
   if (url.pathname === '/state') {
-    return json(200, { persons: load('persons.json'), outbox: load('outbox.json'), webhooks: load('webhooks.json') });
+    return json(200, {
+      persons: load('persons.json'),
+      outbox: load('outbox.json'),
+      webhooks: load('webhooks.json'),
+      mauticContacts: load('mautic_contacts.json'),
+      campaignMembers: load('campaign_members.json'),
+      emailOutbox: load('email_outbox.json'),
+      postizPosts: load('postiz_posts.json'),
+      postizHooks: load('postiz_hooks.json'),
+      attribution: load('attribution.json'),
+    });
   }
   return json(404, { error: `ghost: no route ${req.method} ${url.pathname}` });
 });

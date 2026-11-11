@@ -13,6 +13,8 @@ Design: `docs/superpowers/specs/` · Phase plan: `docs/superpowers/plans/`
 | `mocks/` | Ghost mock servers for local simulation (no Docker/VPS needed) |
 | `scripts/` | Ops scripts (backup) |
 
+Phase 2 adds: `workflows/campaign-form-capture.json`, `nurture-drip.json`, `content-scheduler.json`, `post-attribution.json` (January campaign) and `npm run simulate2` (13 campaign-flow checks FR-1..FR-7).
+
 ## Quick start — local mock mode (no Docker required)
 
 Validates the real lead-capture flows end-to-end against mock servers:
@@ -48,7 +50,7 @@ a source tag, and (2) an auto-reply sent via the (mock) Evolution API.
 
 ## Phase status
 
-- [x] Phase 1 — design + plan + mock-environment flows validated locally
-- [ ] Phase 1 — VPS deployment (needs real domain, SMTP, WhatsApp business number)
-- [ ] Phase 2 — Reach: Mautic + Postiz + January campaign
+- [x] Phase 1 — design + plan + mock-environment flows validated locally (14/14)
+- [x] Phase 2 — campaign FRs + workflows + e2e checks validated locally (13/13)
+- [ ] Phase 1+2 — VPS deployment (needs real domain, SMTP, WhatsApp business number)
 - [ ] Phase 3 — Learn: Metabase attribution dashboard

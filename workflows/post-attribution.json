@@ -1,0 +1,56 @@
+{
+  "name": "Post Attribution",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "post-published",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "a7000000-0000-4000-8000-0000000000a7",
+      "name": "Post Published Webhook",
+      "webhookId": "b7000000-0000-4000-8000-000000000007",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n webhook items wrap the payload under `body`\nconst m = $input.first().json.body || $input.first().json;\nconst post = m.post || m;\nconst content = typeof post.content === \"string\" ? post.content : JSON.stringify(post);\nconst match = content.match(/utm_campaign=([\\w-]+)/);\nreturn [{ json: {\n  source: post.integration || \"unknown\",\n  campaign: match ? match[1] : \"unknown\",\n  content: content.slice(0, 200),\n}}];"
+      },
+      "id": "a7000000-0000-4000-8000-0000000000b7",
+      "name": "Extract UTM",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL }}/attribution",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ source: $json.source, campaign: $json.campaign, content: $json.content }) }}"
+      },
+      "id": "a7000000-0000-4000-8000-0000000000c7",
+      "name": "Record Attribution Touch",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "Post Published Webhook": {
+      "main": [[{ "node": "Extract UTM", "type": "main", "index": 0 }]]
+    },
+    "Extract UTM": {
+      "main": [[{ "node": "Record Attribution Touch", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "pinData": {}
+}
