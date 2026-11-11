@@ -1,0 +1,62 @@
+{
+  "name": "WA AutoReply",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wa-autoreply",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      "name": "WA Inbound Webhook",
+      "webhookId": "a2000000-0000-4000-8000-000000000002",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// n8n webhook items wrap the payload under `body`\nconst m = $input.first().json.body || $input.first().json;\nconst to = m.data?.key?.remoteJid || m.data?.remoteJid;\nif (!to || m.data?.fromMe) return []; // never reply to ourselves\nconst name = m.data?.pushName || \"there\";\nreturn [{ json: { to, text: `Namaste ${name}! Thank you for reaching Adinath Yoga & Meditation. Our team will reply within a few hours. Meanwhile, see our classes: https://adinath.mydomainbook.com` } }];"
+      },
+      "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+      "name": "Build Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $json.to, text: $json.text }) }}"
+      },
+      "id": "cccccccc-cccc-cccc-cccc-cccccccccccc",
+      "name": "Send via Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    }
+  ],
+  "connections": {
+    "WA Inbound Webhook": {
+      "main": [[{ "node": "Build Reply", "type": "main", "index": 0 }]]
+    },
+    "Build Reply": {
+      "main": [[{ "node": "Send via Evolution", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "staticData": null,
+  "pinData": {}
+}

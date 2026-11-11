@@ -1,0 +1,15 @@
+{
+  "name": "adinath-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Adinath growth platform — workflows, mocks, and infra",
+  "scripts": {
+    "mock": "node mocks/ghost.js",
+    "n8n": "n8n start",
+    "simulate": "node mocks/run-tests.js",
+    "import-workflows": "n8n import:workflow --input=workflows/"
+  },
+  "dependencies": {
+    "n8n": "^1.0.0"
+  }
+}

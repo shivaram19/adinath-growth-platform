@@ -1,0 +1,104 @@
+{
+  "name": "Daily Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 9 * * *" }
+          ]
+        }
+      },
+      "id": "dddddddd-dddd-dddd-dddd-dddddddddddd",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-digest",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee",
+      "name": "Test Digest Webhook",
+      "webhookId": "a3000000-0000-4000-8000-000000000003",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_TWENTY_GRAPHQL_URL || $env.TWENTY_GRAPHQL_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.TWENTY_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+
+        "jsonBody": "={{ ({ query: \"query ($filter: PersonFilterInput) { people(first: 100, filter: $filter) { edges { node { name createdAt } } } }\", variables: { filter: { createdAt: { gte: $now.minus({ days: 1 }).toISO() } } } }) }}"
+      },
+      "id": "ffffffff-ffff-ffff-ffff-ffffffffffff",
+      "name": "Fetch Recent Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const people = $input.all().flatMap(i => i.json.data?.people?.edges ?? []);\nif (!people.length) return [{ json: { text: \"No new leads in the last 24h.\" } }];\nconst lines = people.map(p => `* ${p.node.name} (added ${p.node.createdAt})`);\nreturn [{ json: { text: `New leads (24h):\\n${lines.join(\"\\n\")}` } }];"
+      },
+      "id": "12121212-1212-1212-1212-121212121212",
+      "name": "Format Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+
+        "jsonBody": "={{ ({ number: $env.OWNER_WHATSAPP_NUMBER, text: $json.text }) }}"
+      },
+      "id": "34343434-3434-3434-3434-343434343434",
+      "name": "Send Digest to Owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Fetch Recent Leads", "type": "main", "index": 0 }]]
+    },
+    "Test Digest Webhook": {
+      "main": [[{ "node": "Fetch Recent Leads", "type": "main", "index": 0 }]]
+    },
+    "Fetch Recent Leads": {
+      "main": [[{ "node": "Format Digest", "type": "main", "index": 0 }]]
+    },
+    "Format Digest": {
+      "main": [[{ "node": "Send Digest to Owner", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

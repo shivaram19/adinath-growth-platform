@@ -1,0 +1,5 @@
+node_modules/
+mocks/data/
+.env
+*.log
+n8n_data/
