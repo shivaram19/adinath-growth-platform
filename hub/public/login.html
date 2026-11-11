@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="card login-card">
+    <h1>Adinath Growth Hub</h1>
+    <div class="sub">One login for leads, campaigns &amp; conversations.</div>
+    <div class="login-err" id="err"></div>
+    <form id="f">
+      <div class="field"><label for="user">Username</label>
+        <input type="text" id="user" autocomplete="username" required></div>
+      <div class="field"><label for="pass">Password</label>
+        <input type="password" id="pass" autocomplete="current-password" required></div>
+      <button class="btn" style="width:100%">Sign in</button>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = await fetch('/api/login', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ user: document.getElementById('user').value, pass: document.getElementById('pass').value }),
+  });
+  if (r.ok) { window.location.href = '/'; return; }
+  document.getElementById('err').textContent = 'Invalid username or password.';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('today');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Today';
+  const d = await api('/api/derived');
+  const t = d.today;
+  const needs = [];
+  for (const dl of t.deadLetters) needs.push(`<div class="banner red">⚠ Lead failed to reach the CRM: <b>${esc(dl.lead)}</b> — ${esc(dl.reason)}. <a href="/settings.html">Review</a></div>`);
+  if (t.openConversations.length) needs.push(`<div class="banner amber">${t.openConversations.length} open conversation(s) awaiting reply — <a href="/inbox.html">go to Inbox</a></div>`);
+  if (!needs.length) needs.push(`<div class="banner green">All clear — nothing needs your attention right now.</div>`);
+
+  document.getElementById('page-body').innerHTML = `
+    ${needs.join('')}
+    <div class="cards">
+      <div class="card stat"><div class="num">${t.newLeads24h}</div><div class="lbl">New leads (24h)</div></div>
+      <div class="card stat"><div class="num">${t.signups7d}</div><div class="lbl">Sign-ups (7d)</div></div>
+      <div class="card stat"><div class="num">${t.openConversations.length}</div><div class="lbl">Open conversations</div></div>
+      <div class="card stat"><div class="num">${t.postsScheduled}</div><div class="lbl">Posts scheduled</div></div>
+      <div class="card stat"><div class="num">${t.emailsSent24h}</div><div class="lbl">Emails sent (24h)</div></div>
+    </div>
+
+    <div class="section-title">Integration health</div>
+    <div class="card"><table class="data"><tbody>
+      ${d.health.map((h) => `<tr><td>${esc(h.service)}</td>
+        <td><span class="badge green">connected</span></td>
+        <td style="color:var(--ink-soft);font-size:12.5px">${esc(h.detail)}</td></tr>`).join('')}
+    </tbody></table></div>
+
+    <div class="section-title">Open conversations</div>
+    <div class="card">
+      ${t.openConversations.length ? `<table class="data"><thead><tr><th>Who</th><th>Channel</th><th>Message</th><th>Received</th></tr></thead><tbody>
+        ${t.openConversations.map((c) => `<tr><td>${esc(c.senderName)}</td><td>${esc(c.channel)}</td><td>${esc(c.message)}</td><td>${timeAgo(c.createdAt)}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><strong>No open conversations</strong>New inquiries from WhatsApp, Instagram or the website appear here.</div>`}
+    </div>`;
+})();
+</script>
+</body>
+</html>
