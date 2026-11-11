@@ -21,7 +21,7 @@ const path = require('path');
 const PORT = Number(process.env.GHOST_PORT || 8765);
 const N8N_BASE = process.env.N8N_BASE || 'http://localhost:5678';
 const DATA_DIR = path.join(__dirname, 'data');
-for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json']) {
+for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json', 'conversations.json', 'deals.json', 'dead_letters.json']) {
   const p = path.join(DATA_DIR, f);
   if (!fs.existsSync(p)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -135,6 +135,17 @@ const server = http.createServer(async (req, res) => {
           messages: [{ content: body.message || 'test inquiry' }],
         },
       };
+      const convos = load('conversations.json');
+      convos.push({
+        id: payload.conversation.id,
+        channel: body.channel || 'whatsapp',
+        senderName: body.senderName || 'Test Lead',
+        phone: body.phone || '+919999999999',
+        message: body.message || 'test inquiry',
+        status: 'open',
+        createdAt: new Date().toISOString(),
+      });
+      save('conversations.json', convos);
       const r = await fetch(`${N8N_BASE}/webhook/lead-captured`, {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
       });
@@ -293,6 +304,42 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (url.pathname === '/simulate/conversation-resolve' && req.method === 'POST') {
+    const convos = load('conversations.json');
+    const c = convos.find((x) => String(x.id) === String(body.id));
+    if (!c) return json(404, { error: 'no conversation' });
+    c.status = 'resolved';
+    save('conversations.json', convos);
+    return json(200, { resolved: c.id });
+  }
+  if (url.pathname === '/simulate/deal-won' && req.method === 'POST') {
+    const persons = load('persons.json');
+    const p = persons.find((x) => x.id === body.personId);
+    if (!p) return json(404, { error: 'no person' });
+    p.customFields = { ...(p.customFields || {}), Stage: 'Enrolled' };
+    save('persons.json', persons);
+    const deals = load('deals.json');
+    const deal = {
+      id: `deal-${deals.length + 1}`,
+      personId: p.id,
+      personName: p.name,
+      amount: Number(body.amount) || 0,
+      campaign: body.campaign || (p.customFields && p.customFields.Campaign) || 'unknown',
+      source: body.source || (p.customFields && p.customFields['Lead Source']) || 'unknown',
+      wonAt: new Date().toISOString(),
+    };
+    deals.push(deal);
+    save('deals.json', deals);
+    return json(200, { deal });
+  }
+  if (url.pathname === '/simulate/dead-letter' && req.method === 'POST') {
+    const dl = load('dead_letters.json');
+    const entry = { id: `dl-${dl.length + 1}`, lead: body.lead || 'unknown lead', reason: body.reason || 'workflow failed', at: new Date().toISOString() };
+    dl.push(entry);
+    save('dead_letters.json', dl);
+    return json(200, { entry });
+  }
+
   if (url.pathname === '/state') {
     return json(200, {
       persons: load('persons.json'),
@@ -304,6 +351,9 @@ const server = http.createServer(async (req, res) => {
       postizPosts: load('postiz_posts.json'),
       postizHooks: load('postiz_hooks.json'),
       attribution: load('attribution.json'),
+      conversations: load('conversations.json'),
+      deals: load('deals.json'),
+      deadLetters: load('dead_letters.json'),
     });
   }
   return json(404, { error: `ghost: no route ${req.method} ${url.pathname}` });
