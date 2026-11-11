@@ -8,6 +8,9 @@
     "n8n": "n8n start",
     "simulate": "node mocks/run-tests.js",
     "simulate2": "node mocks/run-tests-phase2.js",
+    "simulate:hub": "node mocks/run-tests-hub.js",
+    "simulate:all": "npm run simulate && npm run simulate2 && npm run simulate:hub",
+    "hub": "node hub/server.js",
     "import-workflows": "n8n import:workflow --input=workflows/"
   },
   "dependencies": {
