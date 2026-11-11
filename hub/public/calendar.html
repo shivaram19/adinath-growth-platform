@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content calendar — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('calendar');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Content calendar';
+  const state = await api('/api/state');
+  const posts = state.postizPosts || [];
+  document.getElementById('page-body').innerHTML = `
+    <div class="card">
+      <span class="badge neutral">connects on the VPS</span>
+      <p style="margin:10px 0 4px">The full Postiz calendar (drag-drop scheduling for IG/FB) embeds here at deployment time. Scheduled posts are mirrored below.</p>
+    </div>
+    <div class="section-title">Scheduled posts</div>
+    <div class="card">
+      ${posts.length ? `<table class="data"><thead><tr><th>Content</th><th>Channels</th><th>Status</th></tr></thead><tbody>
+        ${posts.map((p) => `<tr><td>${esc(String((p.posts && p.posts[0] && p.posts[0].content) || '').slice(0, 100))}…</td>
+          <td>${(p.posts || []).map((x) => esc(x.integration)).join(', ')}</td>
+          <td><span class="badge ${p.status === 'published' ? 'green' : 'neutral'}">${esc(p.status)}</span></td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><strong>Nothing scheduled</strong>The weekly scheduler creates 4 posts every Sunday 18:00 IST.</div>`}
+    </div>`;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('inbox');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Inbox';
+  const d = await api('/api/derived');
+  document.getElementById('page-body').innerHTML = `
+    <div class="card">
+      <span class="badge neutral">connects on the VPS</span>
+      <p style="margin:10px 0 4px">The live Chatwoot inbox (WhatsApp, Instagram DM, website chat) embeds here once the platform is deployed.
+      Until then, open conversations are mirrored below.</p>
+    </div>
+    <div class="section-title">Open conversations</div>
+    <div class="card">
+      ${d.today.openConversations.length ? `<table class="data"><thead><tr><th>Who</th><th>Channel</th><th>Message</th><th>Received</th></tr></thead><tbody>
+        ${d.today.openConversations.map((c) => `<tr><td>${esc(c.senderName)}</td><td>${esc(c.channel)}</td><td>${esc(c.message)}</td><td>${timeAgo(c.createdAt)}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><strong>No open conversations</strong>New inquiries appear here in real time.</div>`}
+    </div>`;
+})();
+</script>
+</body>
+</html>

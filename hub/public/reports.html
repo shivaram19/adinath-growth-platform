@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('reports');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Reports';
+  document.getElementById('page-body').innerHTML = `
+    <div class="card">
+      <span class="badge neutral">connects on the VPS</span>
+      <p style="margin:10px 0 4px">Metabase dashboards embed here for the weekly retrospective: channel trends, cohort sign-ups, and revenue by campaign.
+      The Strategy scoreboard page covers the day-to-day "which strategy works" question.</p>
+      <a class="btn ghost" href="/scoreboard.html">Open scoreboard →</a>
+    </div>`;
+})();
+</script>
+</body>
+</html>

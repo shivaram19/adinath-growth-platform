@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strategy scoreboard — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('scoreboard');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Strategy scoreboard';
+  const d = await api('/api/derived');
+  const rows = d.scoreboard || [];
+  document.getElementById('page-body').innerHTML = rows.length ? `
+    <div class="banner amber">Verdicts are mock-mode heuristics (keep = ≥2 leads or any revenue). On the VPS this view joins 4-week Metabase trends.</div>
+    <table class="data"><thead><tr><th>Channel</th><th>Publish touches</th><th>Campaigns</th><th>Leads</th><th>Deals</th><th>Revenue</th><th>Verdict</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr>
+        <td><b>${esc(r.source)}</b></td><td>${r.touches}</td>
+        <td>${r.campaigns.map((c) => `<span class="badge neutral">${esc(c)}</span>`).join(' ')}</td>
+        <td>${r.leads}</td><td>${r.deals}</td><td>${inr(r.revenue)}</td>
+        <td><span class="badge ${r.verdict === 'keep' ? 'green' : 'amber'}">${r.verdict}</span></td>
+      </tr>`).join('')}
+    </tbody></table>` : `
+    <div class="empty"><strong>No attribution data yet</strong>
+      When Postiz publishes a campaign post, its UTM campaign is recorded and this scoreboard shows which channel earns its keep.
+    </div>`;
+})();
+</script>
+</body>
+</html>

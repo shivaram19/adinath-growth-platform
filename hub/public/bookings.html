@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('bookings');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Bookings';
+  document.getElementById('page-body').innerHTML = `
+    <div class="card">
+      <span class="badge neutral">connects on the VPS</span>
+      <p style="margin:10px 0">The self-hosted Cal.com scheduler embeds here for 1-on-1 sessions. Until then, bookings keep the manual path over WhatsApp.</p>
+      <div class="empty"><strong>Manual mode</strong>Share availability in the WhatsApp reply and log the booking in Twenty.</div>
+    </div>`;
+})();
+</script>
+</body>
+</html>
