@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings — Adinath Growth Hub</title>
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<script src="/assets/app.js"></script>
+<script>
+(async () => {
+  const me = await renderShell('settings');
+  if (!me) return;
+  document.getElementById('page-title').textContent = 'Settings';
+  const d = await api('/api/derived');
+  const s = await api('/api/settings'); // 403 for members -> caught below
+  document.getElementById('page-body').innerHTML = `
+    <div class="section-title">Integration health</div>
+    <div class="card"><table class="data"><thead><tr><th>Service</th><th>Status</th><th>Detail</th></tr></thead><tbody>
+      ${d.health.map((h) => `<tr><td>${esc(h.service)}</td>
+        <td><span class="badge green">${esc(h.status)}</span></td><td>${esc(h.detail)}</td></tr>`).join('')}
+    </tbody></table></div>
+
+    <div class="section-title">Dead letters</div>
+    <div class="card">
+      ${d.today.deadLetters.length ? `<table class="data"><thead><tr><th>Lead</th><th>Reason</th><th>When</th></tr></thead><tbody>
+        ${d.today.deadLetters.map((x) => `<tr><td>${esc(x.lead)}</td><td>${esc(x.reason)}</td><td>${timeAgo(x.at)}</td></tr>`).join('')}
+      </tbody></table>` : `<div class="empty"><strong>No dead-lettered events</strong>Failed integrations would be listed here with retry.</div>`}
+    </div>
+
+    <div class="section-title">Team</div>
+    <div class="card"><table class="data"><tbody>
+      ${(s.users || []).map((u) => `<tr><td>${esc(u.user)}</td><td><span class="badge neutral">${esc(u.role)}</span></td></tr>`).join('')}
+    </tbody></table>
+    <div style="margin-top:10px;color:var(--ink-soft);font-size:12.5px">Add users via HUB_USERS on the server. Role "member" hides Settings.</div></div>
+
+    <div class="section-title">Notifications</div>
+    <div class="card">
+      <table class="data"><tbody>
+        <tr><td>Daily digest</td><td>${esc(s.notifications.digest)} (WhatsApp)</td></tr>
+        <tr><td>Dead-letter alert</td><td>${esc(s.notifications.deadLetterAlert)} (email + WhatsApp)</td></tr>
+      </tbody></table>
+      <div style="margin-top:10px;color:var(--ink-soft);font-size:12.5px">Digest &amp; alert routing is configured in the n8n workflows (owner number from .env).</div>
+    </div>`;
+})().catch(() => {
+  document.getElementById('page-body').innerHTML = `<div class="banner red">Settings are available to the owner account only.</div>`;
+});
+</script>
+</body>
+</html>

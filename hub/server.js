@@ -190,6 +190,19 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
+  // --- mock-mode landing-page form proxy (public; on the VPS the form posts to Mautic) ---
+  if (url.pathname === '/simulate/form-submit' && req.method === 'POST') {
+    try {
+      const r = await fetch(`${GHOST}/simulate/form-submit`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
+      });
+      return json(res, r.status, await r.json().catch(() => ({})));
+    } catch (err) {
+      return json(res, 502, { error: err.message });
+    }
+  }
+
   // --- static pages ---
   const PUBLIC_PATHS = ['/login.html', '/join.html'];
   const pathname = url.pathname === '/' ? '/index.html' : url.pathname;

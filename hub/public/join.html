@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the 21-Day Challenge — Adinath Yoga &amp; Meditation</title>
+<meta name="description" content="New Year, New You: a 21-day breathwork challenge at Adinath Yoga & Meditation, Bengaluru. Early-bird pricing ends soon.">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<div class="landing">
+  <div class="hero">
+    <div class="eyebrow">New Year, New You · January 2027</div>
+    <h1>The 21-Day<br>Breathwork Challenge</h1>
+    <p>Build a resolution that survives February — guided breathwork, meditation and habit coaching with Adinath Yoga &amp; Meditation, Bengaluru.</p>
+  </div>
+
+  <ul class="perks">
+    <li>21 guided sessions — online or in-studio, 45 minutes a day</li>
+    <li>Daily WhatsApp accountability and practice reminders</li>
+    <li>Small batches — a teacher knows your name by day 3</li>
+    <li>Intro 1-on-1 session included to set your intention</li>
+  </ul>
+
+  <div class="proof">
+    <div class="p"><b>Priya, Indiranagar</b>"I have started every January for years. This is the first one that stuck."</div>
+    <div class="p"><b>Arvind, HSR Layout</b>"The WhatsApp check-ins made it impossible to quietly quit."</div>
+  </div>
+
+  <div class="price" id="price">
+    <div class="amount">₹2,499</div>
+    <div>21 sessions · online or in-studio</div>
+    <div class="note">Early-bird ₹1,999 — ends Dec 31</div>
+  </div>
+
+  <form class="join-form" id="join">
+    <div class="field"><label for="name">Your name</label>
+      <input type="text" id="name" required autocomplete="name"></div>
+    <div class="field"><label for="phone">WhatsApp number</label>
+      <input type="tel" id="phone" placeholder="98765 43210" required autocomplete="tel"></div>
+    <div class="field consent">
+      <input type="checkbox" id="consent" required>
+      <label for="consent" style="margin:0">I agree to be contacted on WhatsApp and email about this challenge.</label>
+    </div>
+    <button class="btn" style="width:100%">Reserve my seat — ₹1,999 early-bird</button>
+    <div class="fine">Seats are limited to keep batches small. No payment now — we confirm your seat on WhatsApp.</div>
+  </form>
+
+  <div class="success" id="success" hidden>
+    <div class="big">🙏</div>
+    <h2>Namaste, <span id="sname"></span>!</h2>
+    <p>Your seat request is in. Check WhatsApp — we've sent your confirmation and will call to set your intro session.</p>
+  </div>
+
+  <div class="fine" style="text-align:center;margin-top:24px">
+    Adinath Yoga &amp; Meditation · Bengaluru · <a href="https://adinath.mydomainbook.com/">adinath.mydomainbook.com</a>
+  </div>
+</div>
+<script>
+// In mock mode the hub and ghost share an origin, so the form posts to the
+// ghost simulator which fires the real n8n campaign-form webhook. On the VPS
+// this posts to the Mautic form instead.
+document.getElementById('join').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Reserving…';
+  const q = new URLSearchParams(location.search); // pass UTMs through
+  const body = {
+    name: document.getElementById('name').value.trim(),
+    phone: document.getElementById('phone').value.replace(/\D/g, ''),
+    campaign: q.get('utm_campaign') || 'new-year-2027',
+    source: q.get('utm_source') || 'direct',
+  };
+  try {
+    const r = await fetch(`${location.origin}/simulate/form-submit`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!r.ok) throw new Error(String(r.status));
+    document.getElementById('join').hidden = true;
+    document.getElementById('price').hidden = true;
+    document.getElementById('sname').textContent = body.name.split(' ')[0];
+    document.getElementById('success').hidden = false;
+    window.scrollTo(0, 0);
+  } catch {
+    btn.disabled = false; btn.textContent = 'Reserve my seat — ₹1,999 early-bird';
+    alert('Something went wrong — please try again or WhatsApp us directly.');
+  }
+});
+</script>
+</body>
+</html>
