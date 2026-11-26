@@ -15,6 +15,7 @@ const crypto = require('crypto');
 
 const PORT = Number(process.env.HUB_PORT || 8770);
 const GHOST = process.env.MOCK_GHOST_URL || 'http://127.0.0.1:8765';
+const AI = process.env.AI_SERVICE_URL || 'http://127.0.0.1:8081';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SESSION_TTL = 8 * 60 * 60 * 1000;
 
@@ -62,6 +63,19 @@ async function ghostState() {
   const r = await fetch(`${GHOST}/state`, { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error(`ghost /state returned ${r.status}`);
   return r.json();
+}
+
+async function verificationStatus() {
+  try {
+    const r = await fetch(`${AI}/verify/run`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const rep = await r.json();
+    return {
+      ok: rep.ok === true,
+      invariantsChecked: rep.invariantsChecked || 0,
+      failed: (rep.results || []).filter((x) => !x.ok).length,
+    };
+  } catch { return null; }
 }
 
 const STAGES = ['Lead', 'Qualified', 'Enrolled'];
@@ -118,15 +132,27 @@ function derive(state) {
     .sort((a, b) => a - b);
   const medianResponseMins = responseMins.length ? Math.round(responseMins[Math.floor(responseMins.length / 2)]) : null;
   const producing = (v) => v > 0 ? 'producing' : 'idle';
+  // Each impact claim carries the research it is measured on.
+  // kind: 'study' (peer-reviewed/HBR-grade), 'survey' (industry survey), 'internal' (our own SLO, no external claim).
   const value = [
-    { component: 'Chatwoot', role: 'Capture every inquiry', metric: 'conversations captured', value: (state.conversations || []).length, status: producing((state.conversations || []).length) },
-    { component: 'WhatsApp (Evolution)', role: 'Instant first response', metric: 'messages sent', value: (state.outbox || []).length, status: producing((state.outbox || []).length) },
-    { component: 'Twenty CRM', role: 'Pipeline truth → deals', metric: 'persons / deals won', value: `${persons.length} / ${(state.deals || []).length}`, status: producing(persons.length) },
-    { component: 'Mautic', role: 'Nurture → enrollment', metric: 'nurture emails sent', value: (state.emailOutbox || []).length, status: producing((state.emailOutbox || []).length) },
-    { component: 'Postiz', role: 'Organic reach → attributed leads', metric: 'publish touches', value: (state.attribution || []).length, status: producing((state.attribution || []).length) },
-    { component: 'Google Business Profile', role: 'Local discovery via reviews', metric: 'reviews captured', value: (state.reviews || []).length, status: producing((state.reviews || []).length) },
-    { component: 'n8n', role: 'Integration reliability', metric: 'dead letters', value: deadLetters.length, status: deadLetters.length === 0 ? 'producing' : 'degraded' },
-    { component: 'Growth Hub', role: 'Daily action + strategy decisions', metric: 'open needs-action items', value: openConversations.length + deadLetters.length, status: 'producing' },
+    { component: 'Chatwoot', role: 'Capture every inquiry', metric: 'conversations captured', value: (state.conversations || []).length, status: producing((state.conversations || []).length),
+      source: { label: 'Launch Social Cloud, Social Media Trends 2025 — customers expect real-time replies in one place', url: 'https://www.launchsocialcloud.com/top-social-media-trends-for-2025-what-small-businesses-must-watch', kind: 'survey' } },
+    { component: 'WhatsApp (Evolution)', role: 'Instant first response', metric: 'messages sent', value: (state.outbox || []).length, status: producing((state.outbox || []).length),
+      source: { label: 'Oldroyd, Lead Response Management Study (MIT/InsideSales 2007; HBR 2011) — 5-min response: 100x contact, 21x qualification', url: 'https://callsetter.ai/blog/speed-to-lead', kind: 'study' } },
+    { component: 'Twenty CRM', role: 'Pipeline truth → deals', metric: 'persons / deals won', value: `${persons.length} / ${(state.deals || []).length}`, status: producing(persons.length),
+      source: { label: 'Nucleus Research — CRM returns $8.71 per $1 spent', url: 'https://blogrator.com/blog/best-crm-small-business-comparison', kind: 'study' } },
+    { component: 'Mautic', role: 'Nurture → enrollment', metric: 'nurture emails sent', value: (state.emailOutbox || []).length, status: producing((state.emailOutbox || []).length),
+      source: { label: 'Demand Gen Report 2015 — nurtured leads produce 20% more sales opportunities', url: 'https://www.demandgenreport.com/', kind: 'survey' } },
+    { component: 'Postiz', role: 'Organic reach → attributed leads', metric: 'publish touches', value: (state.attribution || []).length, status: producing((state.attribution || []).length),
+      source: { label: '20 Minute Marketing — inconsistent posting is a top small-business mistake', url: 'https://www.20minutemarketing.co.nz/blog/best-social-media-management-platforms-small-business', kind: 'survey' } },
+    { component: 'Google Business Profile', role: 'Local discovery via reviews', metric: 'reviews captured', value: (state.reviews || []).length, status: producing((state.reviews || []).length),
+      source: { label: 'Luca (UC Berkeley/HBR 2016) — +1 review star → 5–9% revenue; BrightLocal: ~98% read reviews for local businesses', url: 'https://www.brightlocal.com/research/local-consumer-review-survey/', kind: 'study' } },
+    { component: 'AI Service (Quarkus)', role: 'Testimonial drafts, FAQ answers, lead scoring — content that would cost agency hours', metric: 'AI drafts created', value: (state.contentDrafts || []).length, status: producing((state.contentDrafts || []).length),
+      source: { label: 'McKinsey 2023, Economic Potential of Generative AI — marketing is a top productivity-gain function', url: 'https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier', kind: 'study' } },
+    { component: 'n8n', role: 'Integration reliability', metric: 'dead letters', value: deadLetters.length, status: deadLetters.length === 0 ? 'producing' : 'degraded',
+      source: { label: 'Internal SLO: zero dead-lettered leads (a failed lead is never silent)', url: '/settings.html', kind: 'internal' } },
+    { component: 'Growth Hub', role: 'Daily action + strategy decisions', metric: 'open needs-action items', value: openConversations.length + deadLetters.length, status: 'producing',
+      source: { label: 'Internal SLO: founder sees every needs-action item in one glance', url: '/', kind: 'internal' } },
   ];
 
   return {
@@ -196,7 +222,19 @@ const server = http.createServer(async (req, res) => {
     if (!sess) return json(res, 401, { error: 'not authenticated' });
     try {
       const state = await ghostState();
-      return json(res, 200, url.pathname === '/api/state' ? state : derive(state));
+      if (url.pathname === '/api/state') return json(res, 200, state);
+      const derived = derive(state);
+      const verification = await verificationStatus();
+      derived.verification = verification;
+      derived.value.push({
+        component: 'Formal Verification (Quarkus)',
+        role: 'Proof the workflows keep their contracts — a broken flow is caught before it costs a lead',
+        metric: 'safety invariants holding',
+        value: verification ? `${verification.invariantsChecked - verification.failed}/${verification.invariantsChecked}` : 'unreachable',
+        status: !verification ? 'idle' : verification.ok ? 'producing' : 'degraded',
+        source: { label: 'Internal SLO: 5 safety invariants checked on every trace; mutation-tested verifier', url: '/value.html', kind: 'internal' },
+      });
+      return json(res, 200, derived);
     } catch (err) {
       return json(res, 502, { error: `upstream: ${err.message}` });
     }

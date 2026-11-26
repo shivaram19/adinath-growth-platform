@@ -10,7 +10,8 @@
     "simulate2": "node mocks/run-tests-phase2.js",
     "simulate:hub": "node mocks/run-tests-hub.js",
     "simulate:flows": "node mocks/run-tests-flows.js",
-    "simulate:all": "npm run simulate && npm run simulate2 && npm run simulate:hub && npm run simulate:flows",
+    "simulate:ai": "node mocks/run-tests-ai.js",
+    "simulate:all": "npm run simulate && npm run simulate2 && npm run simulate:hub && npm run simulate:flows && npm run simulate:ai",
     "hub": "node hub/server.js",
     "import-workflows": "n8n import:workflow --input=workflows/"
   },

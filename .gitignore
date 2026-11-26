@@ -3,3 +3,6 @@ mocks/data/
 .env
 *.log
 n8n_data/
+
+# Java/Quarkus build output
+ai-service/target/

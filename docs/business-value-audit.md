@@ -79,3 +79,36 @@ What small businesses demonstrably expect (2025–26 sources) vs. our coverage:
 - **AI-drafted posts** — the approval gate protects the brand; if drafts are never reviewed, the scheduler produces noise. The cockpit shows this.
 
 **Bottom line:** every written component maps to at least one outcome number — nothing is dead weight today. Four market expectations are gaps or partials; Gap 1 (reviews) and Gap 2 (response-time metric) are cheap, high-leverage additions before January.
+
+---
+
+## 7. Addendum (2026-11-26) — peak-utilization flows, AI service, formal verification
+
+Gaps 1–3 from §5 are now closed. Every new component, stated with the business value it derives:
+
+| Component | Business value it derives | Outcome number |
+|---|---|---|
+| `wa-autoreply` v2 (FAQ) | Instant answers to the 5 most-asked questions (fees, timings, location, trial, parking) — closes Gap 3; customers [expect instant answers on social](https://thecreateloop.com/15-social-media-marketing-tips-for-small-businesses-in-2025/) and the founder stops being the FAQ bot during class hours | time to first response |
+| `review-request.json` | Every class ends with a review ask carrying the real GBP link — closes Gap 1; reviews are the local-discovery engine for a studio, and GHL charges agencies for exactly this | attributed revenue (local discovery) |
+| `review-to-content.json` | 5★ reviews become approval-gated testimonial posts with `utm_campaign=social-proof` — social proof compounds instead of sitting on Google; ≤3★ alerts the owner privately, never publishes | attributed touches + brand safety |
+| `win-back.json` | Leads idle 14+ days get a re-engagement nudge daily; enrolled members excluded — reactivating a stale lead is the cheapest enrollment there is | deals won |
+| Response-time metric | The 5-minute-rule claim is now a number on Today (median first response) — closes Gap 2; what gets measured gets managed | time to first response |
+| **AI Service (Quarkus/Maven, `ai-service/`)** | Testimonial drafting, FAQ phrasing, nurture emails, lead scoring as HTTP endpoints — the content work an agency charges for, at ₹0 marginal cost; mock provider keeps it verifiable offline, OpenAI-compatible provider swaps in with one env var | nurture engagement + content velocity |
+| **Formal Verification module** (`in.adinath.verify`) | Five safety invariants (I1 no orphan campaign leads, I2 approval gate, I3 no null outbound, I4 confirmation after capture, I5 review requests recorded) checked against the live execution trace via `/verify/run` — a broken workflow is *proven* broken before it costs a lead, not discovered in the pipeline weeks later. Mutation tests prove the verifier itself catches seeded violations | reliability of everything above |
+
+Value-map rows for both Quarkus components are live in the hub (`/value.html`), computed from real state — the AI service shows drafts created, verification shows invariants holding (e.g. `5/5`), and either flips amber/red the moment it stops producing.
+
+## 8. References — the research each impact claim is measured on
+
+Every claim in the value map carries one of these. **Study** = peer-reviewed or HBR-grade research; **survey** = industry survey (directionally reliable, not causal); **internal** = our own SLO, no external claim made.
+
+1. **[study]** Oldroyd, J. — *Lead Response Management Study* (MIT Sloan / InsideSales.com, 2007; popularized in *Harvard Business Review*, "The Short Life of Online Sales Leads," 2011): responding within 5 minutes makes contact ~100× and qualification ~21× more likely than waiting 30. → *WhatsApp/Evolution row, wa-autoreply, response-time metric.* Summary: [CallSetter AI](https://callsetter.ai/blog/speed-to-lead).
+2. **[study]** Luca, M. (UC Berkeley, published via HBR 2016) — a 1-star increase in Yelp rating leads to 5–9% higher revenue; BrightLocal *Local Consumer Review Survey* (annual): ~98% of consumers read reviews for local businesses. → *Google Business Profile row, review-request, review-to-content.* Survey: [BrightLocal](https://www.brightlocal.com/research/local-consumer-review-survey/).
+3. **[study]** Nucleus Research — CRM systems return $8.71 for every $1 spent. → *Twenty CRM row.* Cited in [blogrator CRM comparison](https://blogrator.com/blog/best-crm-small-business-comparison).
+4. **[study]** McKinsey (2023), *The Economic Potential of Generative AI* — marketing/sales is among the functions with the largest gen-AI productivity gain. → *AI Service row.* [McKinsey](https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/the-economic-potential-of-generative-ai-the-next-productivity-frontier).
+5. **[survey]** Demand Gen Report (2015) — nurtured leads produce, on average, 20% more sales opportunities than non-nurtured leads. → *Mautic row, nurture-drip.* [Demand Gen Report](https://www.demandgenreport.com/).
+6. **[survey]** Launch Social Cloud (2025) — customers expect real-time engagement in one place. → *Chatwoot row.* [Launch Social Cloud](https://www.launchsocialcloud.com/top-social-media-trends-for-2025-what-small-businesses-must-watch).
+7. **[survey]** 20 Minute Marketing — inconsistent posting is a top small-business social mistake. → *Postiz row, content-scheduler.* [20 Minute Marketing](https://www.20minutemarketing.co.nz/blog/best-social-media-management-platforms-small-business).
+8. **[internal]** n8n reliability (zero dead-lettered leads), Growth Hub (needs-action visibility), Formal Verification (5 safety invariants, mutation-tested verifier) — these are engineering SLOs measured on our own traces, not external research; claiming a paper for them would be citation theater.
+
+Rule going forward: a new component does not enter the value map without its `source` field — study, survey, or an explicitly-labeled internal SLO.

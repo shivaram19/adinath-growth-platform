@@ -20,8 +20,9 @@
     return;
   }
   const cf = p.customFields || {};
-  const email = (p.emails && p.emails[0] && (p.emails[0].email || p.emails[0])) || '';
-  const phoneDigits = String((p.phones && p.phones[0] && (p.phones[0].phone || p.phones[0])) || '').replace(/\D/g, '');
+  const email = (p.emails && (p.emails.primaryEmail || (p.emails[0] && (p.emails[0].email || p.emails[0])))) || '';
+  const phoneRaw = (p.phones && (p.phones.primaryPhoneNumber || (p.phones[0] && (p.phones[0].phone || p.phones[0])))) || '';
+  const phoneDigits = String(phoneRaw).replace(/\D/g, '');
   const contact = (state.mauticContacts || []).find((c) => c.email && c.email === email);
   const events = [{ title: 'Lead captured', when: p.createdAt, body: `Source: ${cf['Lead Source'] || 'unknown'}${cf.Campaign ? ' · Campaign: ' + cf.Campaign : ''}` }];
   const wa = (state.outbox || []).filter((m) => phoneDigits && m.to.replace(/\D/g, '').includes(phoneDigits));
@@ -46,7 +47,7 @@
     </div>
     <div class="card" style="margin-bottom:16px">
       ${email ? `<div>✉ ${esc(email)}</div>` : ''}
-      ${p.phones && p.phones[0] ? `<div style="margin-top:4px">📱 ${esc(p.phones[0].phone || p.phones[0])}</div>` : ''}
+      ${phoneRaw ? `<div style="margin-top:4px">📱 ${esc(phoneRaw)}</div>` : ''}
       <div style="margin-top:8px;color:var(--ink-soft);font-size:12.5px">Editing contact fields happens in Twenty CRM — this page is the read-only timeline. <span class="badge neutral">Twenty</span></div>
     </div>
     <div class="section-title">Timeline</div>

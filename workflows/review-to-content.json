@@ -18,7 +18,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const m = $input.first().json.body || $input.first().json;\nconst r = m.review || {};\nif ((r.rating || 0) < 4) {\n  // negative/neutral review: alert the owner, never auto-publish\n  return [{ json: { kind: 'alert', text: `Heads up: a ${r.rating}-star review from ${r.author}: \"${r.text}\". Worth a personal reply on Google.` } }];\n}\nconst draft = `${r.text}\\n\\n- ${r.author}, on Google\\n\\nPractise with us: https://adinath.mydomainbook.com?utm_source=google&utm_medium=review&utm_campaign=social-proof`;\nreturn [{ json: { kind: 'draft', author: r.author, rating: r.rating, draft } }];"
+        "jsCode": "const m = $input.first().json.body || $input.first().json;\nconst r = m.review || {};\nif ((r.rating || 0) < 4) {\n  // negative/neutral review: alert the owner, never auto-publish\n  return [{ json: { kind: 'alert', text: `Heads up: a ${r.rating}-star review from ${r.author}: \"${r.text}\". Worth a personal reply on Google.` } }];\n}\nconst fallbackDraft = `${r.text}\\n\\n- ${r.author}, on Google\\n\\nPractise with us: https://adinath.mydomainbook.com?utm_source=google&utm_medium=review&utm_campaign=social-proof`;\nreturn [{ json: { kind: 'draft', author: r.author, rating: r.rating, reviewText: r.text || '', fallbackDraft } }];"
       },
       "id": "b9000000-0000-4000-8000-0000000000c9",
       "name": "Build Draft",
@@ -51,16 +51,42 @@
     {
       "parameters": {
         "method": "POST",
+        "url": "={{ $env.AI_SERVICE_URL }}/ai/draft-post",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ reviewText: $('Build Draft').first().json.reviewText, author: $('Build Draft').first().json.author, rating: $('Build Draft').first().json.rating }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000a7",
+      "name": "AI Draft Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 120],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const src = $('Build Draft').first().json;\nconst ai = $input.first().json || {};\n// AI service is preferred; template fallback keeps the flow alive if it is down\nconst text = ai.text ? ai.text : src.fallbackDraft;\nreturn [{ json: { text, author: src.author, rating: src.rating } }];"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000b7",
+      "name": "Merge Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 120]
+    },
+    {
+      "parameters": {
+        "method": "POST",
         "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/content-drafts",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ platform: 'instagram', text: $json.draft, reviewAuthor: $json.author, rating: $json.rating }) }}"
+        "jsonBody": "={{ ({ platform: 'instagram', text: $json.text, reviewAuthor: $json.author, rating: $json.rating }) }}"
       },
       "id": "b9000000-0000-4000-8000-0000000000d9",
       "name": "Record Draft",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [900, 120]
+      "position": [1340, 120]
     },
     {
       "parameters": {
@@ -71,7 +97,7 @@
       "name": "Build Owner Notice",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1120, 200]
+      "position": [1560, 200]
     },
     {
       "parameters": {
@@ -91,7 +117,7 @@
       "name": "Notify Owner",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1340, 200]
+      "position": [1780, 200]
     },
     {
       "parameters": {
@@ -173,9 +199,15 @@
     },
     "Is Draft?": {
       "main": [
-        [{ "node": "Record Draft", "type": "main", "index": 0 }],
+        [{ "node": "AI Draft Post", "type": "main", "index": 0 }],
         [{ "node": "Build Owner Notice", "type": "main", "index": 0 }]
       ]
+    },
+    "AI Draft Post": {
+      "main": [[{ "node": "Merge Draft", "type": "main", "index": 0 }]]
+    },
+    "Merge Draft": {
+      "main": [[{ "node": "Record Draft", "type": "main", "index": 0 }]]
     },
     "Record Draft": {
       "main": [[{ "node": "Build Owner Notice", "type": "main", "index": 0 }]]

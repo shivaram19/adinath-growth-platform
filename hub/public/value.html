@@ -22,13 +22,16 @@
         ? `${idle.length} component(s) are <b>idle</b> — not producing value toward enrollments right now. Either activate them or turn them off: idle components cost VPS memory, attention, and upgrade risk.`
         : `Every component is producing value toward the outcome: more enrollments at known cost, and knowing which strategy produced them.`}
     </div>
-    <table class="data"><thead><tr><th>Component</th><th>Role in the outcome chain</th><th>Signal</th><th>Value</th><th>Status</th></tr></thead><tbody>
+    <table class="data"><thead><tr><th>Component</th><th>Role in the outcome chain</th><th>Signal</th><th>Value</th><th>Status</th><th>Impact measured on</th></tr></thead><tbody>
       ${rows.map((r) => `<tr>
         <td><b>${esc(r.component)}</b></td>
         <td>${esc(r.role)}</td>
         <td style="color:var(--ink-soft)">${esc(r.metric)}</td>
         <td><b>${esc(r.value)}</b></td>
         <td><span class="badge ${r.status === 'producing' ? 'green' : r.status === 'degraded' ? 'red' : 'amber'}">${esc(r.status)}</span></td>
+        <td style="font-size:12px;color:var(--ink-soft)">${r.source
+          ? `<span class="badge ${r.source.kind === 'study' ? 'green' : r.source.kind === 'survey' ? 'neutral' : 'amber'}" style="margin-right:4px">${esc(r.source.kind)}</span><a href="${esc(r.source.url)}" target="_blank" rel="noopener">${esc(r.source.label)}</a>`
+          : '—'}</td>
       </tr>`).join('')}
     </tbody></table>
     <div class="section-title">The outcome contract</div>
