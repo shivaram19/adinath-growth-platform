@@ -54,6 +54,23 @@ public class MockAiProvider implements AiProvider {
     }
 
     @Override
+    public ReplyResult draftReviewReply(String reviewText, String author, int rating) {
+        String first = author == null || author.isBlank() ? "there" : author.split(" ")[0];
+        String text;
+        if (rating >= 4) {
+            text = "Thank you so much, " + first + "! It means a lot to our small studio that the practice helped. "
+                    + "We look forward to seeing you on the mat again. — Team Adinath";
+        } else if (rating == 3) {
+            text = "Thank you for the honest feedback, " + first + ". We are glad parts of the experience worked for you, "
+                    + "and we would love to hear what we could do better — please message us directly. — Team Adinath";
+        } else {
+            text = "We are sorry we fell short, " + first + ". This is not the experience we want anyone to have. "
+                    + "Please reach us directly so we can make it right personally. — Team Adinath";
+        }
+        return new ReplyResult(text);
+    }
+
+    @Override
     public FaqResult faqAnswer(String question) {
         String q = question == null ? "" : question.toLowerCase();
         for (var entry : FAQ.entrySet()) {

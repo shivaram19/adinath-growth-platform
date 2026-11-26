@@ -44,6 +44,7 @@
       <div class="card stat"><div class="lbl">Stage</div><div class="num" style="font-size:18px">${esc(cf['Stage'] || 'Lead')}</div></div>
       <div class="card stat"><div class="lbl">Source</div><div class="num" style="font-size:18px">${esc(cf['Lead Source'] || '—')}</div></div>
       <div class="card stat"><div class="lbl">Campaign</div><div class="num" style="font-size:18px">${esc(cf.Campaign || '—')}</div></div>
+      <div class="card stat"><div class="lbl">AI score</div><div class="num" style="font-size:18px">${cf['Lead Score'] ? `${esc(cf['Lead Score'])} · ${esc(cf['Lead Grade'] || '')}` : '—'}</div></div>
     </div>
     <div class="card" style="margin-bottom:16px">
       ${email ? `<div>✉ ${esc(email)}</div>` : ''}

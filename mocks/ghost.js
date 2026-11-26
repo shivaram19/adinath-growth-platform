@@ -21,7 +21,7 @@ const path = require('path');
 const PORT = Number(process.env.GHOST_PORT || 8765);
 const N8N_BASE = process.env.N8N_BASE || 'http://localhost:5678';
 const DATA_DIR = path.join(__dirname, 'data');
-for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json', 'conversations.json', 'deals.json', 'dead_letters.json', 'reviews.json', 'review_requests.json', 'content_drafts.json']) {
+for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json', 'conversations.json', 'deals.json', 'dead_letters.json', 'reviews.json', 'review_requests.json', 'content_drafts.json', 'bookings.json', 'review_replies.json']) {
   const p = path.join(DATA_DIR, f);
   if (!fs.existsSync(p)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -112,6 +112,18 @@ const server = http.createServer(async (req, res) => {
       save('persons.json', persons);
       console.log(`[ghost] CRM person created: ${person.name} (source=${person.customFields['Lead Source']})`);
       return json(200, { data: { createPerson: { id: person.id, name: person.name } } });
+    }
+    // updatePerson mutation (merge customFields) — Twenty shape: updatePerson(id, data)
+    if (query.includes('updatePerson')) {
+      const persons = load('persons.json');
+      const id = (body.variables && (body.variables.id || (body.variables.where && body.variables.where.id))) || null;
+      const input = (body.variables && (body.variables.input || body.variables.data)) || {};
+      const p = persons.find((x) => x.id === id);
+      if (!p) return json(404, { errors: [{ message: `ghost: no person ${id}` }] });
+      p.customFields = { ...(p.customFields || {}), ...(input.customFields || {}) };
+      save('persons.json', persons);
+      console.log(`[ghost] CRM person updated: ${p.name} (fields=${Object.keys(input.customFields || {}).join(',')})`);
+      return json(200, { data: { updatePerson: { id: p.id, name: p.name } } });
     }
     // people query with createdAt gte/lte filters
     if (query.includes('people(')) {
@@ -417,6 +429,38 @@ const server = http.createServer(async (req, res) => {
     return json(200, { conversation: c });
   }
 
+  if (url.pathname === '/review-replies' && req.method === 'POST') {
+    const replies = load('review_replies.json');
+    const entry = { id: `reply-${replies.length + 1}`, reviewAuthor: body.author || '', rating: body.rating || null, text: body.text || '', createdAt: new Date().toISOString() };
+    replies.push(entry);
+    save('review_replies.json', replies);
+    return json(200, { reply: entry });
+  }
+  if (url.pathname === '/simulate/booking' && req.method === 'POST') {
+    const bookings = load('bookings.json');
+    const startsInHours = body.startsInHours == null ? 20 : Number(body.startsInHours);
+    const booking = {
+      id: `booking-${bookings.length + 1}`,
+      name: body.name || 'Client',
+      phone: String(body.phone || '919800000005').replace(/\D/g, ''),
+      startsAt: new Date(Date.now() + startsInHours * 3600 * 1000).toISOString(),
+      reminded: false,
+      createdAt: new Date().toISOString(),
+    };
+    bookings.push(booking);
+    save('bookings.json', bookings);
+    return json(200, { booking });
+  }
+  if (url.pathname === '/bookings/reminded' && req.method === 'POST') {
+    const bookings = load('bookings.json');
+    const b = bookings.find((x) => x.id === body.id);
+    if (!b) return json(404, { error: 'no booking' });
+    b.reminded = true;
+    b.remindedAt = new Date().toISOString();
+    save('bookings.json', bookings);
+    return json(200, { booking: b });
+  }
+
   if (url.pathname === '/state') {
     return json(200, {
       persons: load('persons.json'),
@@ -434,6 +478,8 @@ const server = http.createServer(async (req, res) => {
       reviews: load('reviews.json'),
       reviewRequests: load('review_requests.json'),
       contentDrafts: load('content_drafts.json'),
+      bookings: load('bookings.json'),
+      reviewReplies: load('review_replies.json'),
     });
   }
   return json(404, { error: `ghost: no route ${req.method} ${url.pathname}` });

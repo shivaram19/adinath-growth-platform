@@ -74,6 +74,19 @@ public class HttpAiProvider implements AiProvider {
     }
 
     @Override
+    public ReplyResult draftReviewReply(String reviewText, String author, int rating) {
+        var mock = fallback.draftReviewReply(reviewText, author, rating);
+        try {
+            String text = complete(
+                    "You write short, gracious owner replies to Google reviews for a yoga studio. Never defensive; for low ratings, take it offline.",
+                    "Write an owner reply to this " + rating + "-star review by " + author + ":\n" + reviewText);
+            return new ReplyResult(text);
+        } catch (RuntimeException e) {
+            return mock;
+        }
+    }
+
+    @Override
     public FaqResult faqAnswer(String question) {
         // deterministic FAQ first; LLM only as phrasing fallback
         FaqResult kb = fallback.faqAnswer(question);

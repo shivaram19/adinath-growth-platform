@@ -12,6 +12,8 @@ public interface AiProvider {
 
     DraftResult draftPost(String reviewText, String author, int rating);
 
+    ReplyResult draftReviewReply(String reviewText, String author, int rating);
+
     FaqResult faqAnswer(String question);
 
     EmailResult nurtureEmail(String name, int day, String campaign);
@@ -19,6 +21,8 @@ public interface AiProvider {
     ScoreResult scoreLead(String source, String campaign, int messageCount, boolean responded);
 
     record DraftResult(String text) {}
+
+    record ReplyResult(String text) {}
 
     record FaqResult(boolean matched, String answer) {}
 

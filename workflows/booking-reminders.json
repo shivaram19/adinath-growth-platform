@@ -1,0 +1,112 @@
+{
+  "name": "Booking Reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 * * * *" }
+          ]
+        }
+      },
+      "id": "bb000000-0000-4000-8000-0000000000a1",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-reminders",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "bb000000-0000-4000-8000-0000000000b1",
+      "name": "Test Reminders Webhook",
+      "webhookId": "bb000000-0000-4000-8000-00000000000b",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 380]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/state"
+      },
+      "id": "bb000000-0000-4000-8000-0000000000c1",
+      "name": "Get Bookings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const s = $input.first().json;\nconst now = Date.now();\nconst in24h = now + 24 * 3600 * 1000;\nconst out = [];\nfor (const b of s.bookings || []) {\n  if (b.reminded) continue;\n  const t = new Date(b.startsAt).getTime();\n  if (t <= now || t > in24h) continue;\n  const name = (b.name || 'there').split(' ')[0];\n  const when = new Date(b.startsAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', hour: 'numeric', minute: '2-digit' });\n  out.push({ json: { id: b.id, to: b.phone, text: `Namaste ${name}! Reminder: your 1-on-1 session with Adinath Yoga is on ${when} (IST). Reply R to reschedule. - Adinath Yoga` } });\n}\nif (!out.length) return [{ json: { id: null, to: null, skip: true } }];\nreturn out;"
+      },
+      "id": "bb000000-0000-4000-8000-0000000000d1",
+      "name": "Build Reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $json.to, text: $json.text }) }}"
+      },
+      "id": "bb000000-0000-4000-8000-0000000000e1",
+      "name": "Send via Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/bookings/reminded",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ id: $('Build Reminders').item.json.id }) }}"
+      },
+      "id": "bb000000-0000-4000-8000-0000000000f1",
+      "name": "Mark Reminded",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300],
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Get Bookings", "type": "main", "index": 0 }]]
+    },
+    "Test Reminders Webhook": {
+      "main": [[{ "node": "Get Bookings", "type": "main", "index": 0 }]]
+    },
+    "Get Bookings": {
+      "main": [[{ "node": "Build Reminders", "type": "main", "index": 0 }]]
+    },
+    "Build Reminders": {
+      "main": [[{ "node": "Send via Evolution", "type": "main", "index": 0 }]]
+    },
+    "Send via Evolution": {
+      "main": [[{ "node": "Mark Reminded", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

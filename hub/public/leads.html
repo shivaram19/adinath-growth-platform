@@ -27,10 +27,11 @@
           ${list.length ? list.map((p) => {
             const src = p.customFields && p.customFields['Lead Source'];
             const camp = p.customFields && p.customFields.Campaign;
+            const grade = p.customFields && p.customFields['Lead Grade'];
             return `<div class="kcard" onclick="location.href='/lead.html?id=${encodeURIComponent(p.id)}'">
               <div class="name">${esc(p.name)}</div>
               <div class="meta">${timeAgo(p.createdAt)} · ${esc(src || 'unknown source')}</div>
-              <div class="tags">${camp ? `<span class="badge neutral">${esc(camp)}</span>` : ''}</div>
+              <div class="tags">${grade ? `<span class="badge ${grade === 'A' ? 'green' : grade === 'B' ? 'amber' : 'neutral'}">grade ${esc(grade)}</span> ` : ''}${camp ? `<span class="badge neutral">${esc(camp)}</span>` : ''}</div>
             </div>`;
           }).join('') : `<div class="empty"><strong>No leads here</strong>${EMPTY_HINTS[s]}</div>`}
         </div>`;

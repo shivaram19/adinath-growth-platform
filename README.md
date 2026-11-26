@@ -35,8 +35,9 @@ Growth Hub mock logins: `admin / adinath123` (owner) · `staff / adinath123` (me
 
 - `npm run simulate2` — January campaign flows (13 checks)
 - `npm run simulate:hub` — Growth Hub frontend e2e: auth gates, kanban, cockpit, scoreboard, landing-page form through the real n8n flow (32 checks)
-- `npm run simulate:flows` — peak-utilization flows: FAQ auto-reply, review requests, review→testimonial content with approval, win-back, response-time metric (15 checks)
-- `npm run simulate:all` — all four suites
+- `npm run simulate:flows` — peak-utilization flows: FAQ auto-reply, review requests, review→testimonial content with approval, AI review replies, win-back, lead scoring, booking reminders (19 checks)
+- `npm run simulate:ai` — AI service endpoints + formal verification of live traces (11 checks)
+- `npm run simulate:all` — all five suites
 
 What the simulation proves: an inbound WhatsApp/Chatwoot inquiry flows through
 the real n8n workflows and produces (1) a person created in the (mock) CRM with

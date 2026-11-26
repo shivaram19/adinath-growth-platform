@@ -56,6 +56,14 @@ public class AiResource {
     }
 
     @POST
+    @Path("/draft-review-reply")
+    public Map<String, Object> draftReviewReply(DraftReq r) {
+        var res = call(() -> ai.draftReviewReply(r.reviewText(), r.author(), r.rating() == null ? 5 : r.rating()),
+                () -> mock.draftReviewReply(r.reviewText(), r.author(), r.rating() == null ? 5 : r.rating()));
+        return Map.of("text", res.value().text(), "provider", res.provider());
+    }
+
+    @POST
     @Path("/faq-answer")
     public Map<String, Object> faqAnswer(FaqReq r) {
         var res = call(() -> ai.faqAnswer(r.question()), () -> mock.faqAnswer(r.question()));

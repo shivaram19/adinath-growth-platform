@@ -24,6 +24,22 @@ class AiResourceTest {
     }
 
     @Test
+    void draftReviewReplyAdaptsToRating() {
+        given().contentType("application/json")
+                .body("{\"reviewText\":\"Loved it\",\"author\":\"Priya Sharma\",\"rating\":5}")
+                .when().post("/ai/draft-review-reply")
+                .then().statusCode(200)
+                .body("text", containsString("Priya"))
+                .body("text", containsString("Team Adinath"));
+        given().contentType("application/json")
+                .body("{\"reviewText\":\"Not good\",\"author\":\"Arun\",\"rating\":1}")
+                .when().post("/ai/draft-review-reply")
+                .then().statusCode(200)
+                .body("text", containsString("sorry"))
+                .body("text", containsString("make it right"));
+    }
+
+    @Test
     void faqAnswerMatchesFeesQuestion() {
         given().contentType("application/json").body("{\"question\":\"what are the fees?\"}")
                 .when().post("/ai/faq-answer")

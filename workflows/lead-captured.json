@@ -45,6 +45,41 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AI_SERVICE_URL }}/ai/score-lead",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ source: $('Normalize Lead').first().json.source, campaign: '', messageCount: $('Normalize Lead').first().json.message ? 1 : 0, responded: true }) }}"
+      },
+      "id": "44444444-4444-4444-4444-444444444444",
+      "name": "AI Score Lead",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_TWENTY_GRAPHQL_URL || $env.TWENTY_GRAPHQL_URL }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "X-API-Key", "value": "={{ $env.TWENTY_SECRET }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ query: \"mutation UpdatePerson($id: ID!, $input: PersonUpdateInput!) { updatePerson(id: $id, data: $input) { id } }\", variables: { id: $('Create Person in Twenty').first().json.data.createPerson.id, input: { customFields: { \"Lead Score\": String($json.score || ''), \"Lead Grade\": $json.grade || 'C' } } } }) }}"
+      },
+      "id": "55555555-5555-5555-5555-555555555555",
+      "name": "Write Score to Twenty",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300]
     }
   ],
   "connections": {
@@ -53,6 +88,12 @@
     },
     "Normalize Lead": {
       "main": [[{ "node": "Create Person in Twenty", "type": "main", "index": 0 }]]
+    },
+    "Create Person in Twenty": {
+      "main": [[{ "node": "AI Score Lead", "type": "main", "index": 0 }]]
+    },
+    "AI Score Lead": {
+      "main": [[{ "node": "Write Score to Twenty", "type": "main", "index": 0 }]]
     }
   },
   "active": true,

@@ -173,6 +173,41 @@ const state = () => getJson(`${GHOST}/state`).then((r) => r.json);
   const gbp = (derived.value || []).find((v) => v.component === 'Google Business Profile');
   check('value map includes GBP with captured reviews', !!gbp && gbp.value >= 2 && gbp.status === 'producing');
 
+  // F12: lead scoring wired end-to-end (chatwoot lead -> AI score -> grade on person)
+  await post(`${GHOST}/simulate/chatwoot-lead`, { channel: 'whatsapp', senderName: 'Score Tester', phone: '+919812340107', message: 'I want to join the morning batch, what are fees?' });
+  const scored = await waitFor('lead scored', async () => {
+    const s = await state();
+    const p = (s.persons || []).find((x) => x.name === 'Score Tester');
+    return p && p.customFields && p.customFields['Lead Grade'] ? p : null;
+  });
+  check('new lead gets AI score + grade on the CRM record', !!scored && ['A', 'B', 'C'].includes(scored.customFields['Lead Grade']));
+
+  // F13: every review gets an AI-drafted owner reply (any rating)
+  await post(`${GHOST}/simulate/new-review`, { author: 'Reply Tester', rating: 3, text: 'Decent classes but the studio was crowded.' });
+  const reply = await waitFor('owner reply drafted', async () => {
+    const s = await state();
+    return (s.reviewReplies || []).find((r) => r.reviewAuthor === 'Reply Tester') || null;
+  });
+  check('3-star review -> AI owner-reply drafted', !!reply && reply.text.includes('Team Adinath'));
+
+  // F14: booking reminder sent within 24h window
+  const booking = await post(`${GHOST}/simulate/booking`, { name: 'Booked Client', phone: '919812340108', startsInHours: 20 });
+  await post(`${N8N}/webhook/test-reminders`, {});
+  const reminded = await waitFor('booking reminder', async () => {
+    const s = await state();
+    const msg = (s.outbox || []).find((m) => String(m.to || '').includes('919812340108') && /Reminder/.test(m.text));
+    const b = (s.bookings || []).find((x) => x.id === booking.json.booking.id);
+    return msg && b && b.reminded ? msg : null;
+  });
+  check('booking within 24h -> WhatsApp reminder + marked reminded', !!reminded);
+
+  // F15: reminders are idempotent (no double-send)
+  const reminderCount = (await state()).outbox.filter((m) => String(m.to || '').includes('919812340108') && /Reminder/.test(m.text)).length;
+  await post(`${N8N}/webhook/test-reminders`, {});
+  await sleep(3000);
+  const reminderCountAfter = (await state()).outbox.filter((m) => String(m.to || '').includes('919812340108') && /Reminder/.test(m.text)).length;
+  check('reminder not re-sent on next run', reminderCountAfter === reminderCount);
+
   console.log('\n' + results.join('\n'));
   console.log(`\n${passed}/${passed + failed} checks passed`);
   process.exit(failed ? 1 : 0);

@@ -18,7 +18,7 @@
     {
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "const m = $input.first().json.body || $input.first().json;\nconst r = m.review || {};\nif ((r.rating || 0) < 4) {\n  // negative/neutral review: alert the owner, never auto-publish\n  return [{ json: { kind: 'alert', text: `Heads up: a ${r.rating}-star review from ${r.author}: \"${r.text}\". Worth a personal reply on Google.` } }];\n}\nconst fallbackDraft = `${r.text}\\n\\n- ${r.author}, on Google\\n\\nPractise with us: https://adinath.mydomainbook.com?utm_source=google&utm_medium=review&utm_campaign=social-proof`;\nreturn [{ json: { kind: 'draft', author: r.author, rating: r.rating, reviewText: r.text || '', fallbackDraft } }];"
+        "jsCode": "const m = $input.first().json.body || $input.first().json;\nconst r = m.review || {};\nif ((r.rating || 0) < 4) {\n  // negative/neutral review: alert the owner, never auto-publish\n  return [{ json: { kind: 'alert', text: `Heads up: a ${r.rating}-star review from ${r.author}: \"${r.text}\". Worth a personal reply on Google.`, author: r.author, rating: r.rating, reviewText: r.text || '' } }];\n}\nconst fallbackDraft = `${r.text}\\n\\n- ${r.author}, on Google\\n\\nPractise with us: https://adinath.mydomainbook.com?utm_source=google&utm_medium=review&utm_campaign=social-proof`;\nreturn [{ json: { kind: 'draft', author: r.author, rating: r.rating, reviewText: r.text || '', fallbackDraft } }];"
       },
       "id": "b9000000-0000-4000-8000-0000000000c9",
       "name": "Build Draft",
@@ -121,6 +121,46 @@
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "={{ $env.AI_SERVICE_URL }}/ai/draft-review-reply",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ reviewText: $json.reviewText, author: $json.author, rating: $json.rating }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000c7",
+      "name": "AI Review Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 620],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const src = $('Build Draft').first().json;\nconst ai = $input.first().json || {};\nconst first = (src.author || 'there').split(' ')[0];\nconst text = ai.text || `Thank you for your feedback, ${first}. — Team Adinath`;\nreturn [{ json: { author: src.author, rating: src.rating, text } }];"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000d7",
+      "name": "Merge Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 620]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/review-replies",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ author: $json.author, rating: $json.rating, text: $json.text }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000e7",
+      "name": "Record Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 620]
+    },
+    {
+      "parameters": {
         "httpMethod": "POST",
         "path": "draft-approved",
         "responseMode": "onReceived",
@@ -195,7 +235,13 @@
       "main": [[{ "node": "Build Draft", "type": "main", "index": 0 }]]
     },
     "Build Draft": {
-      "main": [[{ "node": "Is Draft?", "type": "main", "index": 0 }]]
+      "main": [[{ "node": "Is Draft?", "type": "main", "index": 0 }, { "node": "AI Review Reply", "type": "main", "index": 0 }]]
+    },
+    "AI Review Reply": {
+      "main": [[{ "node": "Merge Reply", "type": "main", "index": 0 }]]
+    },
+    "Merge Reply": {
+      "main": [[{ "node": "Record Reply", "type": "main", "index": 0 }]]
     },
     "Is Draft?": {
       "main": [
