@@ -1,0 +1,203 @@
+{
+  "name": "Review To Content",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "new-review",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b9000000-0000-4000-8000-0000000000b9",
+      "name": "New Review Webhook",
+      "webhookId": "b9000000-0000-4000-8000-000000000009",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 200]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const m = $input.first().json.body || $input.first().json;\nconst r = m.review || {};\nif ((r.rating || 0) < 4) {\n  // negative/neutral review: alert the owner, never auto-publish\n  return [{ json: { kind: 'alert', text: `Heads up: a ${r.rating}-star review from ${r.author}: \"${r.text}\". Worth a personal reply on Google.` } }];\n}\nconst draft = `${r.text}\\n\\n- ${r.author}, on Google\\n\\nPractise with us: https://adinath.mydomainbook.com?utm_source=google&utm_medium=review&utm_campaign=social-proof`;\nreturn [{ json: { kind: 'draft', author: r.author, rating: r.rating, draft } }];"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000c9",
+      "name": "Build Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict" },
+          "conditions": [
+            {
+              "id": "cond-kind",
+              "leftValue": "={{ $json.kind }}",
+              "rightValue": "draft",
+              "operator": { "type": "string", "operation": "equals" }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b9000000-0000-4000-8000-0000000000a8",
+      "name": "Is Draft?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [680, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/content-drafts",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ platform: 'instagram', text: $json.draft, reviewAuthor: $json.author, rating: $json.rating }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000d9",
+      "name": "Record Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 120]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const item = $input.first().json;\nif (item.kind === 'alert') return [{ json: { approvalText: item.text } }];\nconst d = item.draft || {};\nreturn [{ json: { approvalText: `New ${d.rating || 5}-star review from ${d.reviewAuthor}. Draft testimonial post saved as ${d.id}. To publish, POST to /webhook/draft-approved with {\"id\":\"${d.id}\"}.` } }];"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000f9",
+      "name": "Build Owner Notice",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $env.OWNER_WHATSAPP_NUMBER, text: $json.approvalText }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000e9",
+      "name": "Notify Owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1340, 200]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "draft-approved",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b9000000-0000-4000-8000-0000000000a9",
+      "name": "Draft Approved Webhook",
+      "webhookId": "b9000000-0000-4000-8000-000000000019",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 460]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const m = $input.first().json.body || $input.first().json;\nif (!m.id) return [];\nreturn [{ json: { id: m.id } }];"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000b0",
+      "name": "Extract Draft Id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/content-drafts/approve",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ id: $json.id }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000c0",
+      "name": "Approve Draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 460]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const d = $input.first().json.draft || {};\nif (!d.text) return [];\nconst date = new Date(Date.now() + 24 * 3600 * 1000).toISOString();\nreturn [{ json: { date, posts: [ { integration: 'instagram', content: d.text }, { integration: 'facebook', content: d.text } ] } }];"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000e0",
+      "name": "Build Postiz Post",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [900, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_POSTIZ_URL || $env.POSTIZ_BASE_URL }}/public/v1/posts",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer {{ $env.POSTIZ_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ date: $json.date, posts: $json.posts }) }}"
+      },
+      "id": "b9000000-0000-4000-8000-0000000000f0",
+      "name": "Schedule in Postiz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 460]
+    }
+  ],
+  "connections": {
+    "New Review Webhook": {
+      "main": [[{ "node": "Build Draft", "type": "main", "index": 0 }]]
+    },
+    "Build Draft": {
+      "main": [[{ "node": "Is Draft?", "type": "main", "index": 0 }]]
+    },
+    "Is Draft?": {
+      "main": [
+        [{ "node": "Record Draft", "type": "main", "index": 0 }],
+        [{ "node": "Build Owner Notice", "type": "main", "index": 0 }]
+      ]
+    },
+    "Record Draft": {
+      "main": [[{ "node": "Build Owner Notice", "type": "main", "index": 0 }]]
+    },
+    "Build Owner Notice": {
+      "main": [[{ "node": "Notify Owner", "type": "main", "index": 0 }]]
+    },
+    "Draft Approved Webhook": {
+      "main": [[{ "node": "Extract Draft Id", "type": "main", "index": 0 }]]
+    },
+    "Extract Draft Id": {
+      "main": [[{ "node": "Approve Draft", "type": "main", "index": 0 }]]
+    },
+    "Approve Draft": {
+      "main": [[{ "node": "Build Postiz Post", "type": "main", "index": 0 }]]
+    },
+    "Build Postiz Post": {
+      "main": [[{ "node": "Schedule in Postiz", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

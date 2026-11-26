@@ -1,0 +1,96 @@
+{
+  "name": "Win Back",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            { "field": "cronExpression", "expression": "0 10 * * *" }
+          ]
+        }
+      },
+      "id": "ba000000-0000-4000-8000-0000000000a1",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 220]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-winback",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "ba000000-0000-4000-8000-0000000000b1",
+      "name": "Test Winback Webhook",
+      "webhookId": "ba000000-0000-4000-8000-00000000000a",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_TWENTY_GRAPHQL_URL || $env.TWENTY_GRAPHQL_URL }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ query: 'query People($filter: PersonFilterInput) { people(filter: $filter) { edges { node { id name phones customFields createdAt } } } }', variables: { filter: { createdAt: { lte: new Date(Date.now() - 14 * 24 * 3600 * 1000).toISOString() } } } }) }}"
+      },
+      "id": "ba000000-0000-4000-8000-0000000000c1",
+      "name": "Get Stale Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const edges = ($input.first().json.data && $input.first().json.data.people && $input.first().json.data.people.edges) || [];\nconst out = [];\nfor (const e of edges) {\n  const p = e.node || {};\n  const cf = p.customFields || {};\n  if (cf['Stage'] === 'Enrolled') continue; // already a member — not a win-back target\n  const raw = (p.phones && p.phones[0] && (p.phones[0].phone || p.phones[0])) || '';\n  const to = String(raw).replace(/\\D/g, '');\n  if (!to) continue;\n  const name = (p.name || 'there').split(' ')[0];\n  out.push({ json: { to, text: `Namaste ${name}! We have missed you at the studio. January batches are filling up — reply STOP-IN and we will hold a spot for you this week. - Adinath Yoga` } });\n}\nif (!out.length) return [{ json: { to: null, skip: true } }];\nreturn out;"
+      },
+      "id": "ba000000-0000-4000-8000-0000000000d1",
+      "name": "Build Winback Messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $json.to, text: $json.text }) }}"
+      },
+      "id": "ba000000-0000-4000-8000-0000000000e1",
+      "name": "Send via Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [[{ "node": "Get Stale Leads", "type": "main", "index": 0 }]]
+    },
+    "Test Winback Webhook": {
+      "main": [[{ "node": "Get Stale Leads", "type": "main", "index": 0 }]]
+    },
+    "Get Stale Leads": {
+      "main": [[{ "node": "Build Winback Messages", "type": "main", "index": 0 }]]
+    },
+    "Build Winback Messages": {
+      "main": [[{ "node": "Send via Evolution", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

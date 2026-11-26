@@ -79,7 +79,8 @@ async function post(url, body) {
   check('wa-autoreply flow sent reply', !!autoReply, 'no new outbox entry within 15s');
   if (autoReply) {
     check('auto-reply addressed to sender', autoReply.to.includes('919812345678'));
-    check('auto-reply contains greeting + link', autoReply.text.includes('Adinath') && autoReply.text.includes('adinath.mydomainbook.com'));
+    check('auto-reply answers the question (FAQ timings or generic greeting + link)',
+      autoReply.text.includes('adinath.mydomainbook.com') || autoReply.text.includes('Batches'));
   }
 
   // 2. Lead capture from three channels

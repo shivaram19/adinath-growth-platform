@@ -28,6 +28,7 @@
       <div class="card stat"><div class="num">${t.openConversations.length}</div><div class="lbl">Open conversations</div></div>
       <div class="card stat"><div class="num">${t.postsScheduled}</div><div class="lbl">Posts scheduled</div></div>
       <div class="card stat"><div class="num">${t.emailsSent24h}</div><div class="lbl">Emails sent (24h)</div></div>
+      <div class="card stat"><div class="num">${t.medianResponseMins == null ? '—' : t.medianResponseMins < 60 ? t.medianResponseMins + 'm' : Math.round(t.medianResponseMins / 60) + 'h'}</div><div class="lbl">Median first response</div></div>
     </div>
 
     <div class="section-title">Integration health</div>

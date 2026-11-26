@@ -112,6 +112,11 @@ function derive(state) {
 
   const openConversations = (state.conversations || []).filter((c) => c.status === 'open');
   const deadLetters = state.deadLetters || [];
+  const responded = (state.conversations || []).filter((c) => c.firstResponseAt);
+  const responseMins = responded
+    .map((c) => (new Date(c.firstResponseAt) - new Date(c.createdAt)) / 60000)
+    .sort((a, b) => a - b);
+  const medianResponseMins = responseMins.length ? Math.round(responseMins[Math.floor(responseMins.length / 2)]) : null;
   const producing = (v) => v > 0 ? 'producing' : 'idle';
   const value = [
     { component: 'Chatwoot', role: 'Capture every inquiry', metric: 'conversations captured', value: (state.conversations || []).length, status: producing((state.conversations || []).length) },
@@ -119,6 +124,7 @@ function derive(state) {
     { component: 'Twenty CRM', role: 'Pipeline truth → deals', metric: 'persons / deals won', value: `${persons.length} / ${(state.deals || []).length}`, status: producing(persons.length) },
     { component: 'Mautic', role: 'Nurture → enrollment', metric: 'nurture emails sent', value: (state.emailOutbox || []).length, status: producing((state.emailOutbox || []).length) },
     { component: 'Postiz', role: 'Organic reach → attributed leads', metric: 'publish touches', value: (state.attribution || []).length, status: producing((state.attribution || []).length) },
+    { component: 'Google Business Profile', role: 'Local discovery via reviews', metric: 'reviews captured', value: (state.reviews || []).length, status: producing((state.reviews || []).length) },
     { component: 'n8n', role: 'Integration reliability', metric: 'dead letters', value: deadLetters.length, status: deadLetters.length === 0 ? 'producing' : 'degraded' },
     { component: 'Growth Hub', role: 'Daily action + strategy decisions', metric: 'open needs-action items', value: openConversations.length + deadLetters.length, status: 'producing' },
   ];
@@ -130,6 +136,7 @@ function derive(state) {
       postsScheduled: (state.postizPosts || []).filter((p) => p.status === 'scheduled').length,
       signups7d: persons.filter((p) => p.createdAt >= iso(7 * 24 * 3600 * 1000)).length,
       emailsSent24h: (state.emailOutbox || []).filter((e) => e.sentAt >= iso(24 * 3600 * 1000)).length,
+      medianResponseMins,
       deadLetters: state.deadLetters || [],
     },
     leads: {

@@ -21,7 +21,7 @@ const path = require('path');
 const PORT = Number(process.env.GHOST_PORT || 8765);
 const N8N_BASE = process.env.N8N_BASE || 'http://localhost:5678';
 const DATA_DIR = path.join(__dirname, 'data');
-for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json', 'conversations.json', 'deals.json', 'dead_letters.json']) {
+for (const f of ['persons.json', 'outbox.json', 'webhooks.json', 'mautic_contacts.json', 'campaign_members.json', 'email_outbox.json', 'postiz_posts.json', 'postiz_hooks.json', 'attribution.json', 'conversations.json', 'deals.json', 'dead_letters.json', 'reviews.json', 'review_requests.json', 'content_drafts.json']) {
   const p = path.join(DATA_DIR, f);
   if (!fs.existsSync(p)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -78,6 +78,7 @@ const server = http.createServer(async (req, res) => {
   }
   const send = url.pathname.match(/^\/message\/sendText\/([\w-]+)$/);
   if (send && req.method === 'POST') {
+    if (!body.number || !body.text) return json(400, { error: 'number and text are required' });
     const outbox = load('outbox.json');
     const entry = {
       instance: send[1],
@@ -112,11 +113,13 @@ const server = http.createServer(async (req, res) => {
       console.log(`[ghost] CRM person created: ${person.name} (source=${person.customFields['Lead Source']})`);
       return json(200, { data: { createPerson: { id: person.id, name: person.name } } });
     }
-    // people query with createdAt gte filter
+    // people query with createdAt gte/lte filters
     if (query.includes('people(')) {
       let persons = load('persons.json');
       const gte = body.variables && body.variables.filter && body.variables.filter.createdAt && body.variables.filter.createdAt.gte;
+      const lte = body.variables && body.variables.filter && body.variables.filter.createdAt && body.variables.filter.createdAt.lte;
       if (gte) persons = persons.filter((p) => p.createdAt >= gte);
+      if (lte) persons = persons.filter((p) => p.createdAt <= lte);
       return json(200, { data: { people: { edges: persons.map((p) => ({ node: p })) } } });
     }
     return json(400, { errors: [{ message: 'ghost: unsupported query' }] });
@@ -340,6 +343,80 @@ const server = http.createServer(async (req, res) => {
     return json(200, { entry });
   }
 
+  // ============ Reputation & retention surfaces ============
+  if (url.pathname === '/review-requests' && req.method === 'POST') {
+    const reqs = load('review_requests.json');
+    const entry = { to: body.to, name: body.name || 'unknown', sentAt: new Date().toISOString() };
+    reqs.push(entry);
+    save('review_requests.json', reqs);
+    return json(200, { recorded: true });
+  }
+  if (url.pathname === '/content-drafts' && req.method === 'POST') {
+    const drafts = load('content_drafts.json');
+    const entry = { id: `draft-${drafts.length + 1}`, platform: body.platform || 'instagram', text: body.text || '', reviewAuthor: body.reviewAuthor || '', rating: body.rating || null, status: 'pending_approval', createdAt: new Date().toISOString() };
+    drafts.push(entry);
+    save('content_drafts.json', drafts);
+    return json(200, { draft: entry });
+  }
+  if (url.pathname === '/content-drafts/approve' && req.method === 'POST') {
+    const drafts = load('content_drafts.json');
+    const d = drafts.find((x) => x.id === body.id);
+    if (!d) return json(404, { error: 'no draft' });
+    d.status = 'approved';
+    d.approvedAt = new Date().toISOString();
+    save('content_drafts.json', drafts);
+    return json(200, { draft: d });
+  }
+  if (url.pathname === '/simulate/new-review' && req.method === 'POST') {
+    try {
+      const reviews = load('reviews.json');
+      const review = { id: `rev-${reviews.length + 1}`, author: body.author || 'Google User', rating: Number(body.rating) || 5, text: body.text || '', receivedAt: new Date().toISOString() };
+      reviews.push(review);
+      save('reviews.json', reviews);
+      const r = await fetch(`${N8N_BASE}/webhook/new-review`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ event: 'review.created', review }),
+      });
+      return json(r.status, { fired: 'new-review', n8nStatus: r.status, review });
+    } catch (err) {
+      return json(502, { fired: 'new-review', error: err.message });
+    }
+  }
+  if (url.pathname === '/simulate/class-completed' && req.method === 'POST') {
+    try {
+      const r = await fetch(`${N8N_BASE}/webhook/class-completed`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ event: 'class.completed', attendee: { name: body.name || 'Student', phone: body.phone || '919800000003' } }),
+      });
+      return json(r.status, { fired: 'class-completed', n8nStatus: r.status });
+    } catch (err) {
+      return json(502, { fired: 'class-completed', error: err.message });
+    }
+  }
+  if (url.pathname === '/simulate/stale-lead' && req.method === 'POST') {
+    const persons = load('persons.json');
+    const daysAgo = Number(body.daysAgo) || 20;
+    const person = {
+      id: `person-${persons.length + 1}`,
+      name: body.name || 'Stale Lead',
+      emails: [{ email: body.email || `stale${Date.now()}@example.com` }],
+      phones: [{ phone: body.phone || '919800000004' }],
+      customFields: { 'Lead Source': body.source || 'whatsapp', Campaign: body.campaign || '' },
+      createdAt: new Date(Date.now() - daysAgo * 24 * 3600 * 1000).toISOString(),
+    };
+    persons.push(person);
+    save('persons.json', persons);
+    return json(200, { person });
+  }
+  if (url.pathname === '/simulate/agent-reply' && req.method === 'POST') {
+    const convos = load('conversations.json');
+    const c = convos.find((x) => String(x.id) === String(body.conversationId));
+    if (!c) return json(404, { error: 'no conversation' });
+    c.firstResponseAt = new Date().toISOString();
+    save('conversations.json', convos);
+    return json(200, { conversation: c });
+  }
+
   if (url.pathname === '/state') {
     return json(200, {
       persons: load('persons.json'),
@@ -354,6 +431,9 @@ const server = http.createServer(async (req, res) => {
       conversations: load('conversations.json'),
       deals: load('deals.json'),
       deadLetters: load('dead_letters.json'),
+      reviews: load('reviews.json'),
+      reviewRequests: load('review_requests.json'),
+      contentDrafts: load('content_drafts.json'),
     });
   }
   return json(404, { error: `ghost: no route ${req.method} ${url.pathname}` });

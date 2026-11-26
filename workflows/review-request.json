@@ -1,0 +1,79 @@
+{
+  "name": "Review Request",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "class-completed",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "b8000000-0000-4000-8000-0000000000b8",
+      "name": "Class Completed Webhook",
+      "webhookId": "b8000000-0000-4000-8000-000000000008",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const m = $input.first().json.body || $input.first().json;\nconst a = m.attendee || {};\nif (!a.phone) return [];\nconst name = (a.name || 'there').split(' ')[0];\nconst link = $env.GBP_REVIEW_URL || 'https://share.google/3bgABwQoq9EbJ9GLu';\nreturn [{ json: { to: String(a.phone).replace(/\\D/g, ''), name: a.name || 'Student', text: `Namaste ${name}! Thank you for practising with us today. If the session helped you, a 30-second Google review means the world to our small studio: ${link} - Adinath Yoga` } }];"
+      },
+      "id": "b8000000-0000-4000-8000-0000000000c8",
+      "name": "Build Review Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/message/sendText/adinath",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "apikey", "value": "={{ $env.EVOLUTION_AUTH_API_KEY }}" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ number: $json.to, text: $json.text }) }}"
+      },
+      "id": "b8000000-0000-4000-8000-0000000000d8",
+      "name": "Send via Evolution",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.MOCK_EVOLUTION_URL || $env.EVOLUTION_BASE_URL }}/review-requests",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ to: $('Build Review Request').first().json.to, name: $('Build Review Request').first().json.name }) }}"
+      },
+      "id": "b8000000-0000-4000-8000-0000000000e8",
+      "name": "Record Review Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 300]
+    }
+  ],
+  "connections": {
+    "Class Completed Webhook": {
+      "main": [[{ "node": "Build Review Request", "type": "main", "index": 0 }]]
+    },
+    "Build Review Request": {
+      "main": [[{ "node": "Send via Evolution", "type": "main", "index": 0 }]]
+    },
+    "Send via Evolution": {
+      "main": [[{ "node": "Record Review Request", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1", "timezone": "Asia/Kolkata" },
+  "staticData": null,
+  "pinData": {}
+}

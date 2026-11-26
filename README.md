@@ -34,8 +34,9 @@ npm run hub               # terminal 4 (optional): Growth Hub UI on http://local
 Growth Hub mock logins: `admin / adinath123` (owner) · `staff / adinath123` (member).
 
 - `npm run simulate2` — January campaign flows (13 checks)
-- `npm run simulate:hub` — Growth Hub frontend e2e: auth gates, kanban, cockpit, scoreboard, landing-page form through the real n8n flow (28 checks)
-- `npm run simulate:all` — all three suites
+- `npm run simulate:hub` — Growth Hub frontend e2e: auth gates, kanban, cockpit, scoreboard, landing-page form through the real n8n flow (32 checks)
+- `npm run simulate:flows` — peak-utilization flows: FAQ auto-reply, review requests, review→testimonial content with approval, win-back, response-time metric (15 checks)
+- `npm run simulate:all` — all four suites
 
 What the simulation proves: an inbound WhatsApp/Chatwoot inquiry flows through
 the real n8n workflows and produces (1) a person created in the (mock) CRM with
@@ -60,6 +61,7 @@ a source tag, and (2) an auto-reply sent via the (mock) Evolution API.
 
 - [x] Phase 1 — design + plan + mock-environment flows validated locally (14/14)
 - [x] Phase 2 — campaign FRs + workflows + e2e checks validated locally (13/13)
-- [x] Growth Hub — thin frontend (Today, Leads, Cockpit, Scoreboard, landing page) validated locally (28/28)
+- [x] Growth Hub — thin frontend (Today, Leads, Cockpit, Scoreboard, Value map, landing page) validated locally (32/32)
+- [x] Peak-utilization flows — FAQ auto-reply, GBP review requests, review→content approval loop, win-back (15/15)
 - [ ] Phase 1+2 — VPS deployment (needs real domain, SMTP, WhatsApp business number)
 - [ ] Phase 3 — Learn: Metabase attribution dashboard
