@@ -47,6 +47,31 @@ In mock mode, embed pages (5, 8, 10, 11) render an integration-aware placeholder
 - **Customer landing page:** single column, mobile-first, hero = resolution hook, social proof, early-bird price with a real deadline, one form (name, WhatsApp number, consent checkbox — DPDP), sticky CTA, < 3 s on 4G.
 - **Errors are visible, never silent:** integration-health strip on Today; dead-lettered leads surface as a red banner with retry.
 
+## 4. Outcome contract — every component earns its place
+
+Every component in the platform must derive measurable value toward the expected outcome: **more enrollments at known cost, and knowing which strategy produced them.** The outcome numbers:
+
+1. **Leads captured** — no inquiry lost
+2. **Time to first response** — speed converts
+3. **Nurture engagement** — sign-ups become attendees
+4. **Deals won / enrollments** — the business result
+5. **Attributed revenue** — which strategy produced it
+6. **Reliability** — zero dead-lettered leads
+
+Component → outcome mapping (enforced by the hub's Value Map page; idle components show amber):
+
+| Component | Role in the chain | Producing-value signal |
+|---|---|---|
+| Chatwoot | Capture every inquiry, one inbox | conversations captured |
+| WhatsApp (Evolution) | Instant first response | messages sent |
+| Twenty CRM | Pipeline truth → deals | persons / deals won |
+| Mautic | Nurture → enrollment | nurture emails sent |
+| Postiz | Organic reach → attributed leads | publish touches |
+| n8n | Integration reliability | dead letters = 0 (inverted) |
+| Growth Hub | Daily action + strategy decisions | open needs-action items |
+
+A component that is idle (zero value over the window) is not neutral — it is dead weight: it costs VPS memory, attention, and upgrade risk. The Value Map page exists to make that visible before the monthly bill does.
+
 ## 5. Technical shape (mock-first)
 
 - `hub/server.js` — zero-dep Node static server + `/api/*` read endpoints that proxy to the ghost mock (URLS from `.env`). Serves `hub/public/`.

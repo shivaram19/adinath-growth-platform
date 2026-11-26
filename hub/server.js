@@ -110,6 +110,19 @@ function derive(state) {
     verdict: r.leads >= 2 || r.revenue > 0 ? 'keep' : 'watch',
   }));
 
+  const openConversations = (state.conversations || []).filter((c) => c.status === 'open');
+  const deadLetters = state.deadLetters || [];
+  const producing = (v) => v > 0 ? 'producing' : 'idle';
+  const value = [
+    { component: 'Chatwoot', role: 'Capture every inquiry', metric: 'conversations captured', value: (state.conversations || []).length, status: producing((state.conversations || []).length) },
+    { component: 'WhatsApp (Evolution)', role: 'Instant first response', metric: 'messages sent', value: (state.outbox || []).length, status: producing((state.outbox || []).length) },
+    { component: 'Twenty CRM', role: 'Pipeline truth → deals', metric: 'persons / deals won', value: `${persons.length} / ${(state.deals || []).length}`, status: producing(persons.length) },
+    { component: 'Mautic', role: 'Nurture → enrollment', metric: 'nurture emails sent', value: (state.emailOutbox || []).length, status: producing((state.emailOutbox || []).length) },
+    { component: 'Postiz', role: 'Organic reach → attributed leads', metric: 'publish touches', value: (state.attribution || []).length, status: producing((state.attribution || []).length) },
+    { component: 'n8n', role: 'Integration reliability', metric: 'dead letters', value: deadLetters.length, status: deadLetters.length === 0 ? 'producing' : 'degraded' },
+    { component: 'Growth Hub', role: 'Daily action + strategy decisions', metric: 'open needs-action items', value: openConversations.length + deadLetters.length, status: 'producing' },
+  ];
+
   return {
     today: {
       newLeads24h: persons.filter((p) => p.createdAt >= iso(24 * 3600 * 1000)).length,
@@ -126,6 +139,7 @@ function derive(state) {
     },
     campaigns: Object.values(campaigns),
     scoreboard,
+    value,
     health: ['Twenty CRM', 'Chatwoot', 'Mautic', 'Postiz', 'WhatsApp (Evolution)', 'n8n'].map((service) => ({
       service, status: 'ok', detail: 'mock',
     })),

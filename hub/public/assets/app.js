@@ -27,6 +27,7 @@ const NAV = [
   { href: '/inbox.html', label: 'Inbox', key: 'inbox', ico: '✉' },
   { href: '/campaigns.html', label: 'Campaigns', key: 'campaigns', ico: '⚑' },
   { href: '/scoreboard.html', label: 'Scoreboard', key: 'scoreboard', ico: '₹' },
+  { href: '/value.html', label: 'Value map', key: 'value', ico: '⚖' },
   { section: 'Workspace' },
   { href: '/calendar.html', label: 'Content calendar', key: 'calendar' },
   { href: '/reports.html', label: 'Reports', key: 'reports' },

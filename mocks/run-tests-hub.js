@@ -184,6 +184,23 @@ const LEAD = { name: 'Hub Test Lead', email: `hub-${Date.now()}@example.com`, ph
   });
   check('new conversation appears in Today open list', !!d5);
 
+  // H14: value map present with all components (outcome contract)
+  const d6 = (await getJson(`${HUB}/api/derived`, owner.cookie)).json;
+  const comps = (d6.value || []).map((v) => v.component);
+  check('value map lists all platform components',
+    ['Chatwoot', 'WhatsApp (Evolution)', 'Twenty CRM', 'Mautic', 'Postiz', 'n8n', 'Growth Hub']
+      .every((c) => comps.includes(c)));
+  check('every value row has metric + status', (d6.value || []).every((v) => v.metric && v.status));
+
+  // H15: components exercised by this suite show producing status
+  const producing = Object.fromEntries((d6.value || []).map((v) => [v.component, v.status]));
+  check('capture/response/nurture/publish components producing value',
+    ['Chatwoot', 'WhatsApp (Evolution)', 'Twenty CRM', 'Mautic', 'Postiz'].every((c) => producing[c] === 'producing'));
+
+  // H16: value map page serves
+  const valuePage = await getText(`${HUB}/value.html`, owner.cookie);
+  check('value map page serves', valuePage.status === 200 && valuePage.text.includes('outcome contract'));
+
   console.log('\n' + results.join('\n'));
   console.log(`\n${passed}/${passed + failed} checks passed`);
   process.exit(failed ? 1 : 0);
