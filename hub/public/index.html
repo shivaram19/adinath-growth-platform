@@ -34,9 +34,20 @@
     <div class="section-title">Integration health</div>
     <div class="card"><table class="data"><tbody>
       ${d.health.map((h) => `<tr><td>${esc(h.service)}</td>
-        <td><span class="badge green">connected</span></td>
+        <td><span class="badge ${h.status === 'ok' ? 'green' : 'red'}">${esc(h.status)}</span></td>
         <td style="color:var(--ink-soft);font-size:12.5px">${esc(h.detail)}</td></tr>`).join('')}
     </tbody></table></div>
+
+    <div class="section-title">Content studio</div>
+    <div class="card">
+      ${d.studio && d.studio.reachable
+        ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+             <div><strong>${d.studio.carousels} carousel(s) designed.</strong>
+             <div style="color:var(--ink-soft);font-size:12.5px;margin-top:4px">Turn AI-drafted reviews and FAQs into on-brand Instagram carousels — highest-engagement post format. Export PNGs, then schedule in Postiz.</div></div>
+             <a class="btn" href="${esc(d.studio.url)}" target="_blank" rel="noopener">Open studio →</a>
+           </div>`
+        : `<div class="empty"><strong>Content studio offline.</strong>Start it with <code>npm run carrusel</code> — the AI chat designs slides from the Adinath brand config.</div>`}
+    </div>
 
     <div class="section-title">Open conversations</div>
     <div class="card">

@@ -16,6 +16,7 @@ const crypto = require('crypto');
 const PORT = Number(process.env.HUB_PORT || 8770);
 const GHOST = process.env.MOCK_GHOST_URL || 'http://127.0.0.1:8765';
 const AI = process.env.AI_SERVICE_URL || 'http://127.0.0.1:8081';
+const CARRUSEL = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const SESSION_TTL = 8 * 60 * 60 * 1000;
 
@@ -75,6 +76,16 @@ async function verificationStatus() {
       invariantsChecked: rep.invariantsChecked || 0,
       failed: (rep.results || []).filter((x) => !x.ok).length,
     };
+  } catch { return null; }
+}
+
+// Content studio probe: real check against the open-carrusel service (carousels designed).
+async function studioStatus() {
+  try {
+    const r = await fetch(`${CARRUSEL}/api/carousels`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return null;
+    const rep = await r.json();
+    return { carousels: (rep.carousels || []).length };
   } catch { return null; }
 }
 
@@ -233,6 +244,21 @@ const server = http.createServer(async (req, res) => {
         value: verification ? `${verification.invariantsChecked - verification.failed}/${verification.invariantsChecked}` : 'unreachable',
         status: !verification ? 'idle' : verification.ok ? 'producing' : 'degraded',
         source: { label: 'Internal SLO: 5 safety invariants checked on every trace; mutation-tested verifier', url: '/value.html', kind: 'internal' },
+      });
+      const studio = await studioStatus();
+      derived.studio = { url: CARRUSEL, carousels: studio ? studio.carousels : 0, reachable: !!studio };
+      derived.value.push({
+        component: 'Content Studio (open-carrusel)',
+        role: 'AI-drafted reviews + FAQs become on-brand Instagram carousels — designed in minutes, exported pixel-perfect, then scheduled via Postiz',
+        metric: 'carousels designed',
+        value: studio ? studio.carousels : 'unreachable',
+        status: !studio ? 'idle' : studio.carousels > 0 ? 'producing' : 'idle',
+        source: { label: 'Socialinsider carousel study (via Search Engine Journal, 35M-post dataset) — carousels avg 1.92% engagement per post vs 1.74% images, 1.45% video; highest save rate of any format (2025-26 report)', url: 'https://www.searchenginejournal.com/instagram-carousels/379311/', kind: 'survey' },
+      });
+      derived.health.push({
+        service: 'Content Studio (Carrusel)',
+        status: studio ? 'ok' : 'unreachable',
+        detail: studio ? `${studio.carousels} carousel(s) designed` : 'start it: npm run carrusel',
       });
       return json(res, 200, derived);
     } catch (err) {

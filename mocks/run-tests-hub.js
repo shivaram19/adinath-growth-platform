@@ -110,7 +110,8 @@ const LEAD = { name: 'Hub Test Lead', email: `hub-${Date.now()}@example.com`, ph
   check('derived exposes all sections',
     derived && derived.today && derived.leads && derived.campaigns && derived.scoreboard && derived.health
     && Array.isArray(derived.leads.stages) && derived.leads.stages.length === 3);
-  check('health lists all six services', (derived.health || []).length === 6);
+  check('health lists all seven services (incl. content studio)', (derived.health || []).length === 7
+    && derived.health.some((h) => h.service === 'Content Studio (Carrusel)'));
 
   // H5: landing page public
   const join = await getText(`${HUB}/join.html`);

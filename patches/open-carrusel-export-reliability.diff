@@ -1,0 +1,161 @@
+diff --git a/src/lib/export-slides.ts b/src/lib/export-slides.ts
+index 06147f4..fc7fe2c 100644
+--- a/src/lib/export-slides.ts
++++ b/src/lib/export-slides.ts
+@@ -1,8 +1,15 @@
+ // Portions Copyright (c) 2026 Enrique Rocha (@soyenriquerocha) - see LICENSE for original authors
+ // SPDX-License-Identifier: MIT
+ // id: er-00809c4b
++//
++// ADINATH VENDORED PATCH (2026-11-30): export reliability on system Chromium.
++// - protocolTimeout on launch so a wedged CDP call fails in 45s, never hangs forever.
++// - A failed export drops the singleton browser; the next export launches fresh.
++// - exportAllSlides retries a failed batch once, sequentially.
++// Upstream behavior (preview == export via wrapSlideHtml) is unchanged.
+ import puppeteer, { type Browser } from "puppeteer";
+-import { readFile } from "fs/promises";
++import { readFile, writeFile, rm } from "fs/promises";
++import os from "os";
+ import path from "path";
+ import sharp from "sharp";
+ import { wrapSlideHtml, extractFontFamilies } from "./slide-html";
+@@ -15,15 +22,22 @@ let browser: Browser | null = null;
+ let exportCount = 0;
+ const MAX_EXPORTS_BEFORE_RESTART = 50;
+ 
+-async function getBrowser(): Promise<Browser> {
+-  if (browser && exportCount >= MAX_EXPORTS_BEFORE_RESTART) {
++async function destroyBrowser(): Promise<void> {
++  if (browser) {
+     await browser.close().catch(() => {});
+     browser = null;
+     exportCount = 0;
+   }
++}
++
++async function getBrowser(): Promise<Browser> {
++  if (browser && exportCount >= MAX_EXPORTS_BEFORE_RESTART) {
++    await destroyBrowser();
++  }
+   if (!browser || !browser.isConnected()) {
+     browser = await puppeteer.launch({
+       headless: true,
++      protocolTimeout: 45000,
+       args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu"],
+     });
+     exportCount = 0;
+@@ -65,6 +79,8 @@ async function inlineImages(html: string): Promise<string> {
+ 
+ /**
+  * Export a single slide to PNG buffer.
++ * On any failure the shared browser is treated as suspect and dropped, so a
++ * wedged Chromium can never poison subsequent exports.
+  */
+ export async function exportSlide(
+   slide: Slide,
+@@ -84,25 +100,36 @@ export async function exportSlide(
+     inlineFontCss: inlinedFontCss,
+   });
+ 
++  // ADINATH: navigate a temp file:// document instead of page.setContent().
++  // Data-URI webfonts never load in setContent() documents (Chromium quirk),
++  // so slides silently rendered with fallback fonts and the fonts wait always
++  // burned its full timeout. file:// navigation loads data: fonts correctly.
++  const tmpFile = path.join(
++    os.tmpdir(),
++    `oc-export-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.html`
++  );
++  await writeFile(tmpFile, fullHtml, "utf-8");
++
+   const br = await getBrowser();
+   const page = await br.newPage();
+ 
+   try {
+     await page.setViewport({ width, height, deviceScaleFactor: 1 });
+-    await page.setContent(fullHtml, { waitUntil: "domcontentloaded", timeout: 15000 });
++    await page.goto(`file://${tmpFile}`, {
++      waitUntil: "domcontentloaded",
++      timeout: 15000,
++    });
+ 
+-    // Wait for fonts to be ready
++    // Wait for fonts that are actually in use; unused faces stay "unloaded"
++    // by design, so document.fonts.ready (not a every-face check) is the gate.
+     await page
+-      .waitForFunction(
+-        () =>
+-          document.fonts.ready.then(() =>
+-            [...document.fonts].every((f) => f.status === "loaded")
+-          ),
+-        { timeout: 10000 }
+-      )
++      .waitForFunction(() => document.fonts.status === "loaded", {
++        timeout: 8000,
++      })
+       .catch(() => {
+         // Font loading timeout — proceed with whatever loaded
+       });
++    await new Promise((r) => setTimeout(r, 250)); // rasterization settle
+ 
+     const screenshotBuffer = await page.screenshot({
+       type: "png",
+@@ -118,14 +145,20 @@ export async function exportSlide(
+       .toBuffer();
+ 
+     return processed;
++  } catch (err) {
++    await destroyBrowser();
++    throw err;
+   } finally {
+     await page.close().catch(() => {});
++    await rm(tmpFile, { force: true }).catch(() => {});
+   }
+ }
+ 
+ /**
+  * Export all slides of a carousel to PNG buffers.
+- * Processes up to 3 slides concurrently.
++ * ADINATH: sequential (CONCURRENCY=1) — concurrent batches wedge the CDP
++ * connection in this environment; sequential pages are ~200ms each.
++ * A failed slide still retries once with a freshly launched browser.
+  */
+ export async function exportAllSlides(
+   slides: Slide[],
+@@ -133,18 +166,30 @@ export async function exportAllSlides(
+   onProgress?: (current: number, total: number) => void
+ ): Promise<{ name: string; buffer: Buffer }[]> {
+   const results: { name: string; buffer: Buffer }[] = [];
+-  const CONCURRENCY = 3;
++  const CONCURRENCY = 1;
+ 
+   for (let i = 0; i < slides.length; i += CONCURRENCY) {
+     const batch = slides.slice(i, i + CONCURRENCY);
+-    const batchResults = await Promise.all(
+-      batch.map(async (slide, batchIdx) => {
++    let batchResults: { name: string; buffer: Buffer }[];
++    try {
++      batchResults = await Promise.all(
++        batch.map(async (slide, batchIdx) => {
++          const idx = i + batchIdx;
++          const buffer = await exportSlide(slide, aspectRatio);
++          onProgress?.(idx + 1, slides.length);
++          return { name: `slide-${idx + 1}.png`, buffer };
++        })
++      );
++    } catch {
++      // Retry once, sequentially — fresh browser, one page at a time.
++      batchResults = [];
++      for (let batchIdx = 0; batchIdx < batch.length; batchIdx++) {
+         const idx = i + batchIdx;
+-        const buffer = await exportSlide(slide, aspectRatio);
++        const buffer = await exportSlide(batch[batchIdx], aspectRatio);
+         onProgress?.(idx + 1, slides.length);
+-        return { name: `slide-${idx + 1}.png`, buffer };
+-      })
+-    );
++        batchResults.push({ name: `slide-${idx + 1}.png`, buffer });
++      }
++    }
+     results.push(...batchResults);
+   }
+ 
