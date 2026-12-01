@@ -13,65 +13,56 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const C = { rust: '#7C2D12', teal: '#134E4A', saffron: '#F59E0B', cream: '#FFFBF5' };
-const H = `font-family:'Playfair Display',serif`;
-const B = `font-family:Inter,sans-serif`;
-const wrap = (inner) => `
-<div style="width:100%;height:100%;background:${C.cream};${B};display:flex;flex-direction:column;
-     padding:72px;box-sizing:border-box;overflow:hidden">${inner}</div>`;
-const kicker = (t) => `<div style="${H};font-size:28px;color:${C.saffron};letter-spacing:3px">${t}</div>`;
-const footer = (t) => `<div style="margin-top:auto;font-size:24px;color:${C.rust}">${t}</div>`;
+const { C, H, wrap, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const slides = [
   // 1 — hook (S1 tech workers: sleep + racing mind)
   wrap(`
     ${kicker('ADINATH YOGA · BREATHWORK 101')}
-    <h1 style="${H};font-size:84px;color:${C.rust};margin:36px 0 24px;line-height:1.1">Mind racing at 11pm?</h1>
-    <p style="font-size:38px;color:${C.teal};line-height:1.5">Your breath is the off-switch.<br/>Two minutes. Free. Works tonight.</p>
+    <div style="margin-top:150px">
+    ${focal('Mind racing<br/>at 11pm?', 96)}
+    ${lead('Your breath is the off-switch.<br/><b>Two minutes. Free. Works tonight.</b>', 42)}
+    </div>
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
-  // 2 — the technique
+  // 2 — the technique: the rings teach the ratio before a word is read
   wrap(`
     ${kicker('THE 4-7-8 BREATH')}
-    <div style="margin-top:120px;display:flex;flex-direction:column;gap:78px">
-      ${[['4', 'Breathe IN through your nose', C.teal],
-         ['7', 'HOLD — shoulders soft, jaw loose', C.saffron],
-         ['8', 'Breathe OUT through your mouth', C.rust]]
-        .map(([n, t, col]) => `
-        <div style="display:flex;align-items:center;gap:44px">
-          <div style="${H};font-size:150px;color:${col};min-width:160px;line-height:1">${n}</div>
-          <div style="font-size:40px;color:${C.teal};line-height:1.35">${t}</div>
-        </div>`).join('')}
+    <div style="display:flex;align-items:center;gap:56px;margin-top:64px">
+      ${breathRings()}
+      <div style="display:flex;flex-direction:column;gap:48px">
+        <div style="font-size:36px;color:${C.teal};line-height:1.35"><b style="${H};font-size:52px;color:${C.rust}">4</b> — breathe in through your nose</div>
+        <div style="font-size:36px;color:${C.teal};line-height:1.35"><b style="${H};font-size:52px;color:${C.deepSaffron}">7</b> — hold, shoulders soft</div>
+        <div style="font-size:36px;color:${C.teal};line-height:1.35"><b style="${H};font-size:52px;color:${C.teal}">8</b> — out through your mouth</div>
+      </div>
     </div>
-    <p style="font-size:34px;color:${C.rust};margin-top:110px">Repeat 4 cycles. That's it.</p>
+    ${lead('Repeat 4 cycles. That\u2019s it.', 34).replace('margin:0', 'margin-top:64px;color:' + C.rust)}
     ${footer('No mat. No app. No experience needed.')}
   `),
   // 3 — why it works (evidence-first for S1)
   wrap(`
     ${kicker('WHY IT WORKS')}
-    <h1 style="${H};font-size:64px;color:${C.rust};margin:32px 0;line-height:1.15">Long exhales tell your body: <span style="color:${C.saffron}">you are safe.</span></h1>
-    <p style="font-size:34px;color:${C.teal};line-height:1.55">Slow breathing stimulates the vagus nerve, shifts you into "rest and digest", and lowers cortisol — the stress hormone keeping you wired.</p>
-    <div style="margin-top:48px;padding:28px 32px;background:#F5EDE3;border-radius:16px;font-size:28px;color:${C.rust};line-height:1.5">
-      Backed by a 2023 meta-analysis of 12 randomised trials — <i>Scientific Reports</i> (Nature).
-    </div>
+    ${focal('Long exhales tell your body: <span style="color:' + C.deepSaffron + '">you are safe.</span>', 60)}
+    ${lead('Slow breathing stimulates the vagus nerve, shifts you into \u201crest and digest\u201d, and lowers cortisol — the stress hormone keeping you wired.', 34)}
+    ${callout('Backed by a 2023 meta-analysis of 12 randomised trials — <i>Scientific Reports</i> (Nature).')}
     ${footer('Science first. Always.')}
   `),
   // 4 — when to use it (local anchors)
   wrap(`
     ${kicker('WHEN TO USE IT')}
-    <div style="margin-top:110px;display:flex;flex-direction:column;gap:72px;font-size:42px;color:${C.teal};line-height:1.4">
-      <div><span style="color:${C.saffron};${H};font-size:48px">→</span>&nbsp; Lights off, mind on — <b style="color:${C.rust}">before sleep</b></div>
-      <div><span style="color:${C.saffron};${H};font-size:48px">→</span>&nbsp; Two minutes <b style="color:${C.rust}">before the big demo</b></div>
-      <div><span style="color:${C.saffron};${H};font-size:48px">→</span>&nbsp; Stuck at the <b style="color:${C.rust}">ORR signal</b> (parked, obviously)</div>
+    <div style="margin-top:96px;display:flex;flex-direction:column;gap:72px">
+      ${arrowRow('Lights off, mind on — <b style="color:' + C.rust + '">before sleep</b>', 42)}
+      ${arrowRow('Two minutes <b style="color:' + C.rust + '">before the big demo</b>', 42)}
+      ${arrowRow('Stuck at the <b style="color:' + C.rust + '">ORR signal</b> (parked, obviously)', 42)}
     </div>
     ${footer('Stress does not book appointments. Neither should relief.')}
   `),
   // 5 — CTA (routes to the 21-day challenge)
   wrap(`
     ${kicker('START TONIGHT')}
-    <h1 style="${H};font-size:72px;color:${C.rust};margin:36px 0 28px;line-height:1.12">Then make it a habit — with us.</h1>
-    <p style="font-size:36px;color:${C.teal};line-height:1.5">Join the <b>21-Day New Year Challenge</b> at Adinath Yoga.<br/>Guided breathwork, beginners welcome, all faiths welcome.</p>
-    <div style="margin-top:48px;display:inline-block;background:${C.rust};color:${C.cream};font-size:34px;padding:26px 44px;border-radius:999px">WhatsApp us · link in bio</div>
+    ${focal('Then make it a habit —<br/>with us.', 72)}
+    ${lead('Join the <b>21-Day New Year Challenge</b> at Adinath Yoga.<br/>Guided breathwork, beginners welcome, all faiths welcome.', 36)}
+    ${ctaButton('WhatsApp us · link in bio')}
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
 ];

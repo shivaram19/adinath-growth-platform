@@ -1,0 +1,83 @@
+/**
+ * slide-kit — the Adinath perceptual design system for carousels.
+ *
+ * Encodes the see → read → perceive pipeline (docs/design-perception.md):
+ *   1. ONE focal element per slide — the largest visual mass wins the first
+ *      fixation (pre-attentive processing: Wolfe & Horowitz 2004).
+ *   2. Shape before text — rings, numerals, arrows communicate before a
+ *      single word is read; text then explains what the shape promised.
+ *   3. A fixed reading path — kicker (orient) → focal (hook) → body
+ *      (comprehend) → footer (brand anchor). Z-path, top-left entry.
+ *   4. Contrast is law — text colors pass WCAG AA on cream; saffron #F59E0B
+ *      fails at text sizes, so text uses deepSaffron #B45309 (≈4.8:1) and
+ *      bright saffron is decoration/large-display only.
+ *   5. ≤ ~30 words of body per slide — the grid is respect (Müller-Brockmann).
+ */
+const C = {
+  rust: '#7C2D12',        // 8.6:1 on cream — AAA
+  teal: '#134E4A',        // 8.2:1 on cream — AAA
+  saffron: '#F59E0B',     // 2.2:1 — DECORATION ONLY, never body text
+  deepSaffron: '#B45309', // 4.8:1 on cream — AA, the text-safe saffron
+  cream: '#FFFBF5',
+  surface: '#F5EDE3',
+};
+const H = `font-family:'Playfair Display',serif`;
+const B = `font-family:Inter,sans-serif`;
+
+const wrap = (inner) => `
+<div style="width:100%;height:100%;background:${C.cream};${B};display:flex;flex-direction:column;
+     padding:72px;box-sizing:border-box;overflow:hidden">${inner}</div>`;
+
+// Orientation layer: small, tracked-out, top-left — tells the eye where it is.
+const kicker = (t) => `<div style="${H};font-size:28px;color:${C.deepSaffron};letter-spacing:4px">${t}</div>`;
+
+// Brand anchor: always last, always the same place.
+const footer = (t) => `<div style="margin-top:auto;font-size:24px;color:${C.rust};opacity:0.85">${t}</div>`;
+
+// The focal element: biggest mass on the slide, wins the first fixation.
+const focal = (html, size = 88) =>
+  `<h1 style="${H};font-size:${size}px;color:${C.rust};margin:40px 0 28px;line-height:1.08">${html}</h1>`;
+
+// Supporting body — short, teal, generous leading.
+const lead = (html, size = 38) =>
+  `<p style="font-size:${size}px;color:${C.teal};line-height:1.5;margin:0">${html}</p>`;
+
+// Evidence/quote box — the "receipt" a skeptic looks for.
+const callout = (html) => `
+<div style="margin-top:44px;padding:28px 32px;background:${C.surface};border-left:8px solid ${C.saffron};
+     border-radius:12px;font-size:28px;color:${C.rust};line-height:1.5">${html}</div>`;
+
+// 4-7-8 breathing rings — shape teaches the ratio before any word is read.
+// Ring diameters are proportional to the counts (4 : 7 : 8).
+const breathRings = () => `
+<div style="position:relative;width:420px;height:420px;flex:none">
+  <div style="position:absolute;inset:0;border:10px solid ${C.teal};border-radius:50%;opacity:0.9"></div>
+  <div style="position:absolute;inset:55px;border:10px solid ${C.deepSaffron};border-radius:50%;opacity:0.9"></div>
+  <div style="position:absolute;inset:110px;background:${C.rust};border-radius:50%;
+       display:flex;align-items:center;justify-content:center">
+    <div style="${H};color:${C.cream};font-size:64px;line-height:1">4·7·8</div>
+  </div>
+  <div style="position:absolute;top:-8px;right:24px;${H};font-size:44px;color:${C.teal}">8 out</div>
+  <div style="position:absolute;bottom:52px;right:-12px;${H};font-size:40px;color:${C.deepSaffron}">7 hold</div>
+  <div style="position:absolute;bottom:-6px;left:36px;${H};font-size:40px;color:${C.rust}">4 in</div>
+</div>`;
+
+// Numbered step row — big numeral anchors the saccade, text follows.
+const stepRow = (n, text, color) => `
+<div style="display:flex;align-items:center;gap:44px">
+  <div style="${H};font-size:150px;color:${color};min-width:160px;line-height:1">${n}</div>
+  <div style="font-size:40px;color:${C.teal};line-height:1.35">${text}</div>
+</div>`;
+
+// Arrow row — the arrow is a pre-attentive pointer into the sentence.
+const arrowRow = (html, size = 38) => `
+<div style="font-size:${size}px;color:${C.teal};line-height:1.4">
+  <span style="color:${C.saffron};${H};font-size:${size + 8}px">→</span>&nbsp; ${html}
+</div>`;
+
+// The single action. One per carousel, always slide 5.
+const ctaButton = (t) => `
+<div style="margin-top:48px;display:inline-block;background:${C.rust};color:${C.cream};
+     font-size:34px;padding:26px 44px;border-radius:999px">${t}</div>`;
+
+module.exports = { C, H, B, wrap, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton };

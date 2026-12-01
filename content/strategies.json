@@ -1,0 +1,65 @@
+{
+  "campaign": "new-year-2027",
+  "offerName": "21-Day New Year Challenge",
+  "strategies": [
+    {
+      "id": "R1-science-breathwork",
+      "name": "Evidence you can feel tonight",
+      "segment": "S1 tech-corridor workers",
+      "lineage": "Desikachar (breath-led therapy), Cialdini reciprocity, Fogg (shrink the behavior)",
+      "hook": "A free, provable tonight-win: breathwork with the science shown on the slide",
+      "cta": "challenge"
+    },
+    {
+      "id": "R2-accessibility",
+      "name": "Nobody is too stiff for yoga",
+      "segment": "S1 + S4 (never-practitioners, health-anxious)",
+      "lineage": "Iyengar (props + alignment = access), Krishnamacharya (fit the person)",
+      "hook": "The thing you think disqualifies you is the exact reason to come",
+      "cta": "trial-class"
+    },
+    {
+      "id": "R3-community",
+      "name": "Your 6am people",
+      "segment": "S3 migrants building a home away from home",
+      "lineage": "Godin (tribes), Rogers (unconditional positive regard)",
+      "hook": "Belonging as the product — the studio as the third place",
+      "cta": "challenge"
+    },
+    {
+      "id": "R4-local-life",
+      "name": "Five minutes from your desk",
+      "segment": "S2 gated-community families + S1 commuters",
+      "lineage": "Thaler/Sunstein (defaults — remove the commute excuse), Polak (design for real constraints)",
+      "hook": "Local anchors: Ecospace, ORR, Panathur — zero-friction convenience",
+      "cta": "challenge"
+    },
+    {
+      "id": "R5-social-proof",
+      "name": "Members star in the story",
+      "segment": "all (review-driven)",
+      "lineage": "Campbell (hero's journey), Cialdini (social proof), Luca (reviews → revenue)",
+      "hook": "Real member journeys — struggle honestly shown, transformation earned",
+      "cta": "challenge"
+    },
+    {
+      "id": "R6-habit-identity",
+      "name": "Become someone who shows up",
+      "segment": "S1 + challenge participants mid-journey",
+      "lineage": "Fogg (anchor + celebrate), Clear (identity votes), Frankl (meaning)",
+      "hook": "Identity over motivation — streaks, day-N check-ins, the promise kept",
+      "cta": "challenge"
+    }
+  ],
+  "coherenceContract": {
+    "I1-science-first": "No post claims spiritual or mystical outcomes as fact. Heritage may appear as story, never as mechanism.",
+    "I2-faith-neutral": "'All faiths welcome' is never contradicted by sect-specific claims, imagery, or vocabulary.",
+    "I3-beginner-default": "No post may imply that experience, flexibility, age, or fitness is a prerequisite.",
+    "I4-one-offer": "The only campaign offer is the 21-Day New Year Challenge. Its name, terms, and any price mention must be identical everywhere and match the FAQ answers.",
+    "I5-one-strategy": "Each post declares exactly one strategy in meta.json; adjacent posts never repeat a strategy; rotation follows the array order above.",
+    "I6-brand": "Cream/rust/teal/saffron palette, Playfair Display + Inter only, 'Panathur Road, Bengaluru' footer.",
+    "I7-attribution": "Every post carries the utm_campaign=new-year-2027 link so the attribution loop can measure it."
+  },
+  "bannedClaims": ["miracle", "guaranteed", "cure", "instantly", "detox your", "no effort"],
+  "rotationNote": "One strategy per post, cycling R1→R6 in array order. Post 1 (2026-12-01, 4-7-8 breathing) opened with R1-science-breathwork. validate-rotation.js enforces I5 and I7 mechanically; I1–I4 and I6 are editorial checks run against this contract before any post ships."
+}

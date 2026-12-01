@@ -11,8 +11,9 @@
     "simulate:hub": "node mocks/run-tests-hub.js",
     "simulate:flows": "node mocks/run-tests-flows.js",
     "simulate:ai": "node mocks/run-tests-ai.js",
-    "simulate:all": "npm run simulate && npm run simulate2 && npm run simulate:hub && npm run simulate:flows && npm run simulate:ai && npm run simulate:carrusel",
+    "simulate:all": "npm run simulate && npm run simulate2 && npm run simulate:hub && npm run simulate:flows && npm run simulate:ai && npm run simulate:carrusel && npm run validate:content",
     "simulate:carrusel": "node mocks/run-tests-carrusel.js",
+    "validate:content": "node content/validate-rotation.js",
     "carrusel": "cd open-carrusel && npm run dev",
     "hub": "node hub/server.js",
     "import-workflows": "n8n import:workflow --input=workflows/"
