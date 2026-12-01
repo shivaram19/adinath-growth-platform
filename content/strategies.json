@@ -58,8 +58,10 @@
     "I4-one-offer": "The only campaign offer is the 21-Day New Year Challenge. Its name, terms, and any price mention must be identical everywhere and match the FAQ answers.",
     "I5-one-strategy": "Each post declares exactly one strategy in meta.json; adjacent posts never repeat a strategy; rotation follows the array order above.",
     "I6-brand": "Cream/rust/teal/saffron palette, Playfair Display + Inter only, 'Panathur Road, Bengaluru' footer.",
-    "I7-attribution": "Every post carries the utm_campaign=new-year-2027 link so the attribution loop can measure it."
+    "I7-attribution": "Every post carries the utm_campaign=new-year-2027 link so the attribution loop can measure it.",
+    "I8-voice": "The sitting-beside voice (docs/voice.md): one person, invitations not commands, no exclamation marks, no urgency theater, feeling before fix, the reader is never broken, silence as design."
   },
   "bannedClaims": ["miracle", "guaranteed", "cure", "instantly", "detox your", "no effort"],
+  "bannedTone": ["!", "hurry", "last chance", "don't miss", "act now", "limited seats", "limited time", "offer ends soon"],
   "rotationNote": "One strategy per post, cycling R1→R6 in array order. Post 1 (2026-12-01, 4-7-8 breathing) opened with R1-science-breathwork. validate-rotation.js enforces I5 and I7 mechanically; I1–I4 and I6 are editorial checks run against this contract before any post ships."
 }

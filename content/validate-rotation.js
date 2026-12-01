@@ -41,6 +41,8 @@ for (const p of posts) {
   }
   metas.push({ post: p, ...meta });
 }
+// Rotation order is the publishing sequence, not alphabetical folder order.
+metas.sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0));
 check('V1 every post declares a valid strategy', metaOk && metas.length === posts.length,
   `${metas.length}/${posts.length} posts tagged`);
 
@@ -54,9 +56,9 @@ for (let i = 1; i < metas.length && rotationOk; i++) {
 check('V2 rotation follows R1..R6 order, no adjacent repeats', rotationOk,
   metas.map((m) => m.strategy).join(' -> '));
 
-// V3/V4/V5: caption contracts
+// V3/V4/V5/V6: caption contracts
 const utm = `utm_campaign=${cfg.campaign}`;
-let utmOk = true, offerOk = true, claimsOk = true;
+let utmOk = true, offerOk = true, claimsOk = true, toneOk = true;
 for (const p of posts) {
   const capPath = path.join(ROOT, p, 'caption.md');
   const text = fs.existsSync(capPath) ? fs.readFileSync(capPath, 'utf-8') : '';
@@ -68,10 +70,16 @@ for (const p of posts) {
       claimsOk = false; failed++; results.push(`  FAIL  ${p}: banned claim "${banned}"`);
     }
   }
+  for (const tone of (cfg.bannedTone || [])) {
+    if (lower.includes(tone.toLowerCase())) {
+      toneOk = false; failed++; results.push(`  FAIL  ${p}: banned tone "${tone}" (the sitting-beside voice, docs/voice.md)`);
+    }
+  }
 }
 check('V3 every caption carries the campaign UTM link', utmOk);
 check('V4 every caption names the one offer exactly', offerOk);
 check('V5 no banned claims anywhere', claimsOk);
+check('V6 the sitting-beside voice: no exclamation, no urgency theater', toneOk);
 
 console.log('— Content rotation validation —\n');
 console.log(results.join('\n'));
