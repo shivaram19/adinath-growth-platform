@@ -24,6 +24,8 @@ The neighbouring Marathahalli cluster (200k+ residents) is [predominantly cosmop
 
 ## 4. Messaging rules derived from the above
 
+*These rules stand on validated systems, not taste — each traces to a person and their cited work in [docs/creative-lineage.md](creative-lineage.md).*
+
 1. **Science-first, faith-neutral.** Mechanisms (vagus nerve, cortisol, parasympathetic) over mysticism. The name *Adinath* carries heritage; the content carries evidence.
 2. **Beginner-default.** Every post assumes zero experience — 4-7-8 breathing is the perfect first post for exactly this reason: free, 2 minutes, works tonight.
 3. **Local anchors.** Name the commute pain (ORR signal, Ecospace elevator rush) — recognition beats inspiration for conversion.
