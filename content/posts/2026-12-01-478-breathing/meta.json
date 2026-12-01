@@ -5,5 +5,10 @@
   "utmContent": "478-breathing",
   "publishedVia": "open-carrusel studio API",
   "notes": "Rotation opener (user-directed). Free tonight-win + on-slide science citation; CTA to the 21-Day New Year Challenge.",
-  "sequence": 1
+  "sequence": 1,
+  "rootFact": {
+    "text": "Slow, long-exhale breathing reduces self-reported stress and lowers cortisol",
+    "type": "fact",
+    "source": "Fincham et al. 2023, Scientific Reports meta-analysis of 12 RCTs (nature.com/articles/s41598-022-27247-y); Reumatologia 2025 RCT (doi.org/10.5114/reum/200193)"
+  }
 }

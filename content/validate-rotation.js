@@ -81,6 +81,19 @@ check('V4 every caption names the one offer exactly', offerOk);
 check('V5 no banned claims anywhere', claimsOk);
 check('V6 the sitting-beside voice: no exclamation, no urgency theater', toneOk);
 
+// V7: every post declares its root fact/belief (I9 — words are facts,
+// interpretations branch from one root)
+let rootOk = true;
+for (const m of metas) {
+  const r = m.rootFact;
+  if (!r || typeof r.text !== 'string' || !r.text.trim()
+      || !['fact', 'belief'].includes(r.type)
+      || typeof r.source !== 'string' || !r.source.trim()) {
+    rootOk = false; failed++; results.push(`  FAIL  ${m.post}: missing/invalid rootFact {text, type: fact|belief, source}`);
+  }
+}
+check('V7 every post is built on one declared root fact or belief', rootOk && metas.length > 0);
+
 console.log('— Content rotation validation —\n');
 console.log(results.join('\n'));
 console.log(`\n${passed}/${passed + failed} checks passed (${posts.length} posts)`);

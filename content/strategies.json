@@ -59,7 +59,8 @@
     "I5-one-strategy": "Each post declares exactly one strategy in meta.json; adjacent posts never repeat a strategy; rotation follows the array order above.",
     "I6-brand": "Cream/rust/teal/saffron palette, Playfair Display + Inter only, 'Panathur Road, Bengaluru' footer.",
     "I7-attribution": "Every post carries the utm_campaign=new-year-2027 link so the attribution loop can measure it.",
-    "I8-voice": "The sitting-beside voice (docs/voice.md): one person, invitations not commands, no exclamation marks, no urgency theater, feeling before fix, the reader is never broken, silence as design."
+    "I8-voice": "The sitting-beside voice (docs/voice.md): one person, invitations not commands, no exclamation marks, no urgency theater, feeling before fix, the reader is never broken, silence as design.",
+    "I9-one-root": "Words are facts; interpretations branch from one root (docs/voice.md §root rule). Every post declares rootFact {text, type: fact|belief, source} in meta.json; every line must trace to it."
   },
   "bannedClaims": ["miracle", "guaranteed", "cure", "instantly", "detox your", "no effort"],
   "bannedTone": ["!", "hurry", "last chance", "don't miss", "act now", "limited seats", "limited time", "offer ends soon"],

@@ -2,6 +2,19 @@
 
 *Words are bounded. Presence is not. A poster shouts across a room; a teacher sits down beside you. The Sanskrit word for the highest teaching — **Upanishad** — literally means "sitting down near" ([Encyclopaedia Britannica](https://www.britannica.com/topic/Upanishad)). Our studio is named for the first teacher. So our content does not broadcast at audiences; it sits beside one person and speaks quietly. This doc is that voice, codified — and mechanically enforced where possible.*
 
+## The root rule — words are facts; interpretations branch from one root
+
+Everything in this doctrine stands on one axiom: **words are facts, and every interpretation grows out of that one fact or belief.** A post is not a collection of messages — it is *one* root (a verifiable fact, or a declared belief) and every sentence, slide, and image in it is a branch interpreting that root. If a line cannot be traced back to the root, it is drift — decoration wearing the costume of content. If two lines interpret the root in incompatible directions, that is the contradiction the coherence contract exists to catch.
+
+So every post declares its root in `meta.json` before a word is written:
+
+- **type: fact** — verifiable, and it carries a source (the same citation rule as the value map: study, survey, or explicitly internal). Example: *"Slow, long-exhale breathing reduces self-reported stress"* — [Fincham et al. 2023, *Scientific Reports*](https://www.nature.com/articles/s41598-022-27247-y).
+- **type: belief** — held, stated honestly as belief, never dressed as fact. Example: *"People stay where they are expected."*
+
+The branches then do their work: the rings diagram interprets the breathwork fact *spatially*; "before the big demo" interprets it *situationaly*; the CTA interprets it *temporally* ("tonight"). One root, many faithful branches — that is why the posts feel whole, and why nothing in them argues with anything else.
+
+**Mechanical enforcement (V7):** every post's `meta.json` must declare `rootFact: { text, type: fact|belief, source }`. The branching itself is editorial — reviewed against this rule before shipping, same discipline as the voice rules.
+
 ## The seven rules of the sitting-beside voice
 
 1. **One person, never an audience.** Write to *you* — singular, specific, present. Never "everyone", "guys", "folks", or "yogis". A crowd cannot feel accompanied.

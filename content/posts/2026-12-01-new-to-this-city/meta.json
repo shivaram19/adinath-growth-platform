@@ -6,5 +6,10 @@
   "publishedVia": "open-carrusel studio API",
   "carouselId": "aaec2683-393e-4e87-b762-891470756a23",
   "notes": "Rotation position 3. First post fully in the sitting-beside voice (docs/voice.md): feeling before fix, no exclamation, door stays open.",
-  "sequence": 3
+  "sequence": 3,
+  "rootFact": {
+    "text": "People stay where they are expected",
+    "type": "belief",
+    "source": "Declared belief — Rogers (unconditional positive regard) and Godin (tribes) as its intellectual parents, held as ours"
+  }
 }

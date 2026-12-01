@@ -6,5 +6,10 @@
   "publishedVia": "open-carrusel studio API",
   "carouselId": "d1d54093-1355-4586-9bf7-c68cef11104e",
   "sequence": 4,
-  "notes": "Rotation position 4. Poet's register applied to the most mundane strategy (local convenience): the reader's commute as the beloved's road — Kalidasa's messenger method. रास्ता वही, सफ़र नया."
+  "notes": "Rotation position 4. Poet's register applied to the most mundane strategy (local convenience): the reader's commute as the beloved's road — Kalidasa's messenger method. रास्ता वही, सफ़र नया.",
+  "rootFact": {
+    "text": "The studio is five minutes from the ORR/Ecospace commute our reader already makes every day",
+    "type": "fact",
+    "source": "Verifiable geography — Panathur Main Road behind RMZ Ecospace (sobha.com corridor guide)"
+  }
 }
