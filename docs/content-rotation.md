@@ -36,8 +36,9 @@ Derived from [audience-personas](audience-personas.md) (who we're attracting) an
 | `2026-12-01-478-breathing` | **R1** science-breathwork (the opener — user-directed) | shipped, exported, attributed |
 | `2026-12-01-too-stiff-for-yoga` | **R2** accessibility | shipped, exported, attributed |
 | `2026-12-01-new-to-this-city` | **R3** community — first post fully in the sitting-beside voice ([voice](voice.md)) | shipped, exported, attributed |
+| `2026-12-01-the-road-you-travel` | **R4** local-life — poet's register: the reader's commute as the beloved's road (Kalidasa's messenger method) | shipped, exported, attributed |
 
-Next up in rotation: **R4 local-life** ("five minutes from your desk").
+Next up in rotation: **R5 social-proof** ("members star in the story").
 
 ## Running the check
 
