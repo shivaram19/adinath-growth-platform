@@ -8,6 +8,10 @@
  *   V3  every caption carries utm_campaign=<campaign> (attribution contract I7)
  *   V4  every caption names the offer exactly ("21-Day New Year Challenge") — I4
  *   V5  no banned claims in caption or slide copy (bannedClaims list)
+ *   V8  the Instagram attention contract (docs/instagram-attention.md):
+ *       a. every post declares its hook (meta.json hook), max 12 words
+ *       b. the caption's first line stands alone and fits 125 chars
+ *       c. every post has 4-10 slides
  *
  * Usage: node content/validate-rotation.js
  */
@@ -93,6 +97,39 @@ for (const m of metas) {
   }
 }
 check('V7 every post is built on one declared root fact or belief', rootOk && metas.length > 0);
+
+// V8: the Instagram attention contract (docs/instagram-attention.md)
+//  a. hook declared, max 12 words (Ogilvy: the headline carries the promise)
+let hookOk = true;
+for (const m of metas) {
+  const words = typeof m.hook === 'string' ? m.hook.trim().split(/\s+/).filter(Boolean) : [];
+  if (words.length === 0 || words.length > 12) {
+    hookOk = false; failed++; results.push(`  FAIL  ${m.post}: hook missing or ${words.length} words (max 12)`);
+  }
+}
+check('V8a every post declares its hook, max 12 words', hookOk && metas.length > 0);
+
+//  b. caption first line stands alone within the ~125-char "… more" fold
+let foldOk = true;
+for (const p of posts) {
+  const capPath = path.join(ROOT, p, 'caption.md');
+  const lines = fs.existsSync(capPath) ? fs.readFileSync(capPath, 'utf-8').split('\n') : [];
+  const first = lines.find((l) => l.trim() && !l.trim().startsWith('#')) || '';
+  if (!first.trim() || first.length > 125) {
+    foldOk = false; failed++; results.push(`  FAIL  ${p}: caption first line ${first.length} chars (max 125 before the "… more" fold)`);
+  }
+}
+check('V8b caption first line fits the 125-char fold', foldOk);
+
+//  c. 4-10 slides (5-7 is the save/share sweet spot; 4-10 is the hard bound)
+let slidesOk = true;
+for (const p of posts) {
+  const n = fs.readdirSync(path.join(ROOT, p)).filter((f) => /^slide-\d+\.png$/.test(f)).length;
+  if (n < 4 || n > 10) {
+    slidesOk = false; failed++; results.push(`  FAIL  ${p}: ${n} slides (allowed 4-10)`);
+  }
+}
+check('V8c every post has 4-10 slides', slidesOk);
 
 console.log('— Content rotation validation —\n');
 console.log(results.join('\n'));
