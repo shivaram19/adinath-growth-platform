@@ -14,12 +14,14 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, kicker, footer, focal, lead, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, arrowRow, ctaButton } = require('../../lib/slide-kit');
+
+const PHOTO = '1545205597-3d9d02c29597.jpg';
 const quiet = (html, mt = 150) => `<div style="margin-top:${mt}px">${html}</div>`;
 
 const slides = [
   // 1 — sit beside the loneliness first (rule 5)
-  wrap(`
+  wrapPhoto(PHOTO, 0.80, `
     ${kicker('ADINATH YOGA · FOR THE NEW IN TOWN')}
     ${quiet(`
       ${focal('New to this city?', 92)}
@@ -56,7 +58,7 @@ const slides = [
     ${footer('All faiths, all languages, all levels — one room.')}
   `),
   // 5 — soft CTA: the door stays open
-  wrap(`
+  wrapPhoto(PHOTO, 0.88, `
     ${kicker('WHEN YOU\u2019RE READY')}
     ${quiet(`
       ${focal('There\u2019s a mat here<br/>with your name on it.', 64)}
@@ -100,7 +102,7 @@ async function post(url, body, method = 'POST') {
   for (const html of slides) await post(`${STUDIO}/api/carousels/${created.id}/slides`, { html });
   console.log(slides.length, 'slides added');
   await post(`${STUDIO}/api/carousels/${created.id}/caption`, caption, 'PUT');
-  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(120000) });
+  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(420000) });
   if (exp.status !== 200) throw new Error(`export -> ${exp.status}`);
   const entries = readZip(Buffer.from(await exp.arrayBuffer()));
   for (const e of entries) {
@@ -109,13 +111,22 @@ async function post(url, body, method = 'POST') {
   }
   fs.writeFileSync(path.join(OUT, 'caption.md'), `# Caption\n\n${caption.caption}\n\n# Hashtags\n\n${caption.hashtags.map((h) => '#' + h).join(' ')}\n`);
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({
-    post: '2026-12-01-new-to-this-city',
-    strategy: 'R3-community',
-    campaign: 'new-year-2027',
-    utmContent: 'your-6am-people',
-    publishedVia: 'open-carrusel studio API',
+    ...{
+        "post": "2026-12-01-new-to-this-city",
+        "strategy": "R3-community",
+        "campaign": "new-year-2027",
+        "utmContent": "your-6am-people",
+        "publishedVia": "open-carrusel studio API",
+        "notes": "Rotation position 3. First post fully in the sitting-beside voice (docs/voice.md): feeling before fix, no exclamation, door stays open.",
+        "sequence": 3,
+        "rootFact": {
+            "text": "People stay where they are expected",
+            "type": "belief",
+            "source": "Declared belief — Rogers (unconditional positive regard) and Godin (tribes) as its intellectual parents, held as ours"
+        },
+        "hook": "New to this city? The boxes are unpacked. The quiet isn't."
+    },
     carouselId: created.id,
-    notes: 'Rotation position 3. First post fully in the sitting-beside voice (docs/voice.md): feeling before fix, no exclamation, door stays open.',
   }, null, 2));
   console.log('exported', entries.length, 'PNGs + caption.md + meta.json to', OUT);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

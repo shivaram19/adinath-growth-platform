@@ -14,12 +14,14 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, kicker, footer, focal, lead, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, ctaButton } = require('../../lib/slide-kit');
+
+const PHOTO = '1449824913935-59a10b8d2000.jpg';
 const quiet = (html, mt = 140) => `<div style="margin-top:${mt}px">${html}</div>`;
 
 const slides = [
   // 1 — the particular is the universal: their exact morning
-  wrap(`
+  wrapPhoto(PHOTO, 0.80, `
     ${kicker('ADINATH YOGA · PANATHUR ROAD')}
     ${quiet(`
       ${focal('You pass us<br/>every morning.', 84)}
@@ -55,7 +57,7 @@ const slides = [
     ${footer('The road takes you to work. This part of it brings you home.')}
   `),
   // 5 — soft CTA: the red light as the messenger
-  wrap(`
+  wrapPhoto(PHOTO, 0.88, `
     ${kicker('WHEN THE LIGHT TURNS RED')}
     ${quiet(`
       ${focal('Remember us.', 96)}
@@ -99,7 +101,7 @@ async function post(url, body, method = 'POST') {
   for (const html of slides) await post(`${STUDIO}/api/carousels/${created.id}/slides`, { html });
   console.log(slides.length, 'slides added');
   await post(`${STUDIO}/api/carousels/${created.id}/caption`, caption, 'PUT');
-  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(120000) });
+  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(420000) });
   if (exp.status !== 200) throw new Error(`export -> ${exp.status}`);
   const entries = readZip(Buffer.from(await exp.arrayBuffer()));
   for (const e of entries) {
@@ -108,14 +110,22 @@ async function post(url, body, method = 'POST') {
   }
   fs.writeFileSync(path.join(OUT, 'caption.md'), `# Caption\n\n${caption.caption}\n\n# Hashtags\n\n${caption.hashtags.map((h) => '#' + h).join(' ')}\n`);
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({
-    post: '2026-12-01-the-road-you-travel',
-    strategy: 'R4-local-life',
-    campaign: 'new-year-2027',
-    utmContent: 'the-road-you-travel',
-    publishedVia: 'open-carrusel studio API',
+    ...{
+        "post": "2026-12-01-the-road-you-travel",
+        "strategy": "R4-local-life",
+        "campaign": "new-year-2027",
+        "utmContent": "the-road-you-travel",
+        "publishedVia": "open-carrusel studio API",
+        "sequence": 4,
+        "notes": "Rotation position 4. Poet's register applied to the most mundane strategy (local convenience): the reader's commute as the beloved's road — Kalidasa's messenger method. रास्ता वही, सफ़र नया.",
+        "rootFact": {
+            "text": "The studio is five minutes from the ORR/Ecospace commute our reader already makes every day",
+            "type": "fact",
+            "source": "Verifiable geography — Panathur Main Road behind RMZ Ecospace (sobha.com corridor guide)"
+        },
+        "hook": "You pass us every morning. 8:40, near the signal."
+    },
     carouselId: created.id,
-    sequence: 4,
-    notes: "Rotation position 4. Poet's register applied to the most mundane strategy (local convenience): the reader's commute as the beloved's road — Kalidasa's messenger method. रास्ता वही, सफ़र नया.",
   }, null, 2));
   console.log('exported', entries.length, 'PNGs + caption.md + meta.json to', OUT);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

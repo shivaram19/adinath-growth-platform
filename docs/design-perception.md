@@ -27,6 +27,26 @@ Measured against WCAG on our cream `#FFFBF5`:
 
 The original kicker used bright saffron on cream — illegible to low-vision readers and weak on phone screens in daylight. `slide-kit` makes the mistake impossible: text-safe saffron is the default, bright saffron survives only in rings, arrows, and borders.
 
+## Photography: the transparent-layer rule
+
+A photo may carry a slide's mood — it is the pattern interrupt that stops
+the scroll ([instagram-attention](instagram-attention.md)) — but text never
+sits on bare photography. The stack is always:
+
+1. **Photo** — full-bleed, `object-fit: cover`, sets the feeling
+   pre-attentively (Kahneman's System 1 meets the image before a word).
+2. **Veil** — a transparent layer of brand cream `rgba(255,251,245,α)`,
+   α ≈ 0.80 on hook slides, 0.88 on closing slides. The veil keeps the
+   palette unmistakably ours and restores the WCAG contrast law above: the
+   text colors were audited against cream, so they are audited against
+   photo-plus-veil too, by construction.
+3. **Text** — the same fixed reading path as every other slide.
+
+Implemented as `wrapPhoto(photo, veil, inner)` in `slide-kit`; photos live in
+`content/assets/photos/` with provenance in its `CREDITS.md`. Hook and
+closing slides get the photo treatment; step and evidence slides stay on
+clean cream — readability is what makes them save-worthy reference cards.
+
 ## Where it lives
 
 - `content/lib/slide-kit.js` — tokens + components (`focal`, `kicker`, `breathRings`, `stepRow`, `arrowRow`, `callout`, `ctaButton`); every post's `build.js` composes from it, so the rules hold by construction

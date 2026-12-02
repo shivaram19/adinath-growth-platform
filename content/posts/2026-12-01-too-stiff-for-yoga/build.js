@@ -12,11 +12,13 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, kicker, footer, focal, lead, callout, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, callout, arrowRow, ctaButton } = require('../../lib/slide-kit');
+
+const PHOTO = '1588286840104-8957b019727f.jpg';
 
 const slides = [
   // 1 — hook: name the disqualifier
-  wrap(`
+  wrapPhoto(PHOTO, 0.80, `
     ${kicker('ADINATH YOGA · FIRST-TIMERS')}
     <div style="margin-top:150px">
     ${focal('Too stiff<br/>for yoga?', 104)}
@@ -53,7 +55,7 @@ const slides = [
     ${footer('Sixty minutes. You will surprise yourself.')}
   `),
   // 5 — CTA: trial class
-  wrap(`
+  wrapPhoto(PHOTO, 0.88, `
     ${kicker('COME AS YOU ARE')}
     ${focal('Your stiff back<br/>is welcome here.', 72)}
     ${lead('Book a trial class this week — or jump straight into the <b>21-Day New Year Challenge</b>. Beginners lead the room, not lag behind it.', 36)}
@@ -95,7 +97,7 @@ async function post(url, body, method = 'POST') {
   for (const html of slides) await post(`${STUDIO}/api/carousels/${created.id}/slides`, { html });
   console.log(slides.length, 'slides added');
   await post(`${STUDIO}/api/carousels/${created.id}/caption`, caption, 'PUT');
-  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(120000) });
+  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(420000) });
   if (exp.status !== 200) throw new Error(`export -> ${exp.status}`);
   const entries = readZip(Buffer.from(await exp.arrayBuffer()));
   for (const e of entries) {
@@ -104,13 +106,22 @@ async function post(url, body, method = 'POST') {
   }
   fs.writeFileSync(path.join(OUT, 'caption.md'), `# Caption\n\n${caption.caption}\n\n# Hashtags\n\n${caption.hashtags.map((h) => '#' + h).join(' ')}\n`);
   fs.writeFileSync(path.join(OUT, 'meta.json'), JSON.stringify({
-    post: '2026-12-01-too-stiff-for-yoga',
-    strategy: 'R2-accessibility',
-    campaign: 'new-year-2027',
-    utmContent: 'too-stiff-for-yoga',
-    publishedVia: 'open-carrusel studio API',
+    ...{
+        "post": "2026-12-01-too-stiff-for-yoga",
+        "strategy": "R2-accessibility",
+        "campaign": "new-year-2027",
+        "utmContent": "too-stiff-for-yoga",
+        "publishedVia": "open-carrusel studio API",
+        "notes": "Rotation position 2. Iyengar accessibility angle; CTA trial class + challenge; no prerequisites implied (I3).",
+        "sequence": 2,
+        "rootFact": {
+            "text": "Props and alignment adapt the practice to any body — stiffness is a starting point, not a disqualifier",
+            "type": "fact",
+            "source": "B.K.S. Iyengar, Light on Yoga (1966) — the method that made yoga teachable to the stiff, old, and injured"
+        },
+        "hook": "Too stiff for yoga? That is exactly who walks in."
+    },
     carouselId: created.id,
-    notes: 'Rotation position 2. Iyengar accessibility angle; CTA trial class + challenge; no prerequisites implied (I3).',
   }, null, 2));
   console.log('exported', entries.length, 'PNGs + caption.md + meta.json to', OUT);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

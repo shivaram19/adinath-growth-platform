@@ -13,11 +13,13 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
+
+const PHOTO = '1506126613408-eca07ce68773.jpg'; // meditation silhouette, warm sunrise (Unsplash)
 
 const slides = [
   // 1 — hook (S1 tech workers: sleep + racing mind)
-  wrap(`
+  wrapPhoto(PHOTO, 0.80, `
     ${kicker('ADINATH YOGA · BREATHWORK 101')}
     <div style="margin-top:150px">
     ${focal('Mind racing<br/>at 11pm?', 96)}
@@ -58,7 +60,7 @@ const slides = [
     ${footer('Stress does not book appointments. Neither should relief.')}
   `),
   // 5 — CTA (routes to the 21-day challenge)
-  wrap(`
+  wrapPhoto(PHOTO, 0.88, `
     ${kicker('START TONIGHT')}
     ${focal('Then make it a habit —<br/>with us.', 72)}
     ${lead('Join the <b>21-Day New Year Challenge</b> at Adinath Yoga.<br/>Guided breathwork, beginners welcome, all faiths welcome.', 36)}
@@ -100,7 +102,7 @@ async function post(url, body, method = 'POST') {
   for (const html of slides) await post(`${STUDIO}/api/carousels/${created.id}/slides`, { html });
   console.log(slides.length, 'slides added');
   await post(`${STUDIO}/api/carousels/${created.id}/caption`, caption, 'PUT');
-  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(120000) });
+  const exp = await fetch(`${STUDIO}/api/carousels/${created.id}/export`, { method: 'POST', signal: AbortSignal.timeout(420000) });
   if (exp.status !== 200) throw new Error(`export -> ${exp.status}`);
   const entries = readZip(Buffer.from(await exp.arrayBuffer()));
   for (const e of entries) {

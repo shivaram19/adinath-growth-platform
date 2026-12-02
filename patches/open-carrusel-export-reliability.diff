@@ -1,5 +1,20 @@
+diff --git a/package.json b/package.json
+index 0303319..1aaa865 100644
+--- a/package.json
++++ b/package.json
+@@ -49,5 +49,9 @@
+     "tailwindcss": "^4",
+     "typescript": "^5"
+   },
+-  "author": "Enrique Rocha (@soyenriquerocha) (https://www.tododeia.com)"
++  "author": "Enrique Rocha (@soyenriquerocha) (https://www.tododeia.com)",
++  "allowScripts": {
++    "sharp@0.34.5": true,
++    "unrs-resolver@1.11.1": true
++  }
+ }
 diff --git a/src/lib/export-slides.ts b/src/lib/export-slides.ts
-index 06147f4..fc7fe2c 100644
+index 06147f4..17ce0fa 100644
 --- a/src/lib/export-slides.ts
 +++ b/src/lib/export-slides.ts
 @@ -1,8 +1,15 @@
@@ -44,8 +59,48 @@ index 06147f4..fc7fe2c 100644
        args: ["--no-sandbox", "--disable-setuid-sandbox", "--disable-gpu"],
      });
      exportCount = 0;
-@@ -65,6 +79,8 @@ async function inlineImages(html: string): Promise<string> {
+@@ -63,8 +77,48 @@ async function inlineImages(html: string): Promise<string> {
+   return result;
+ }
  
++/**
++ * ADINATH: reconstruct a transparent PNG from two opaque captures of the same
++ * page — one over a black backdrop (A), one over white (B). For each pixel:
++ *   alpha = 1 - (B - A) / 255   (max over RGB channels)
++ *   fg    = A / alpha
++ * Standard un-matting; exact up to 8-bit rounding.
++ */
++async function unmatteBlackWhite(
++  capA: Uint8Array,
++  capB: Uint8Array,
++  width: number,
++  height: number
++): Promise<Buffer> {
++  const [a, b] = await Promise.all([
++    sharp(capA).ensureAlpha().raw().toBuffer(),
++    sharp(capB).ensureAlpha().raw().toBuffer(),
++  ]);
++  const out = Buffer.alloc(width * height * 4);
++  for (let i = 0; i < width * height * 4; i += 4) {
++    const dr = b[i] - a[i];
++    const dg = b[i + 1] - a[i + 1];
++    const db = b[i + 2] - a[i + 2];
++    const d = Math.max(dr, dg, db, 0);
++    const alpha = 1 - d / 255;
++    if (alpha <= 0) {
++      out[i] = out[i + 1] = out[i + 2] = out[i + 3] = 0;
++    } else {
++      out[i] = Math.min(255, Math.round(a[i] / alpha));
++      out[i + 1] = Math.min(255, Math.round(a[i + 1] / alpha));
++      out[i + 2] = Math.min(255, Math.round(a[i + 2] / alpha));
++      out[i + 3] = Math.round(alpha * 255);
++    }
++  }
++  return sharp(out, { raw: { width, height, channels: 4 } })
++    .png()
++    .toBuffer();
++}
++
  /**
   * Export a single slide to PNG buffer.
 + * On any failure the shared browser is treated as suspect and dropped, so a
@@ -53,10 +108,30 @@ index 06147f4..fc7fe2c 100644
   */
  export async function exportSlide(
    slide: Slide,
-@@ -84,25 +100,36 @@ export async function exportSlide(
+@@ -84,48 +138,128 @@ export async function exportSlide(
      inlineFontCss: inlinedFontCss,
    });
  
++  // ADINATH: photo slides — this Chromium build (Debian 145, swiftshader)
++  // kills the renderer whenever captureScreenshot composites a raster image
++  // ("Internal error" / "Target closed", every GPU flag combo tried). So a
++  // slide marks its background photo with <img data-oc-photo src="data:...">:
++  // the photo is pulled out of the HTML *before* Chromium ever sees it, the
++  // veil+text layers are captured over a transparent background, and sharp
++  // re-composites photo → veil → text (alpha compositing is associative, so
++  // the result matches the live page). Stored slide HTML keeps the photo,
++  // so studio previews are unaffected.
++  let exportHtml = fullHtml;
++  let photoDataUri: string | null = null;
++  const photoImg = exportHtml.match(/<img\b[^>]*\bdata-oc-photo\b[^>]*>/);
++  if (photoImg) {
++    const srcMatch = photoImg[0].match(/\bsrc="(data:image\/[^"]+)"/);
++    if (srcMatch) {
++      photoDataUri = srcMatch[1];
++      exportHtml = exportHtml.replace(photoImg[0], "");
++    }
++  }
++
 +  // ADINATH: navigate a temp file:// document instead of page.setContent().
 +  // Data-URI webfonts never load in setContent() documents (Chromium quirk),
 +  // so slides silently rendered with fallback fonts and the fonts wait always
@@ -65,7 +140,7 @@ index 06147f4..fc7fe2c 100644
 +    os.tmpdir(),
 +    `oc-export-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2)}.html`
 +  );
-+  await writeFile(tmpFile, fullHtml, "utf-8");
++  await writeFile(tmpFile, exportHtml, "utf-8");
 +
    const br = await getBrowser();
    const page = await br.newPage();
@@ -97,9 +172,66 @@ index 06147f4..fc7fe2c 100644
        });
 +    await new Promise((r) => setTimeout(r, 250)); // rasterization settle
  
-     const screenshotBuffer = await page.screenshot({
-       type: "png",
-@@ -118,14 +145,20 @@ export async function exportSlide(
+-    const screenshotBuffer = await page.screenshot({
+-      type: "png",
+-      clip: { x: 0, y: 0, width, height },
+-    });
++    let screenshotBuffer: Buffer;
++    if (photoDataUri) {
++      // ADINATH: alpha via two opaque captures. omitBackground
++      // (Emulation.setDefaultBackgroundColorOverride) wedges this Chromium
++      // build, so: capture over a black backdrop, then over white, and solve
++      // per pixel — a = 1 - (B - A)/255, fg = A / a. The photo layer was
++      // already stripped pre-navigation, so both captures are cheap text
++      // captures that this build handles reliably.
++      await page.evaluate(() => {
++        const d = document.createElement("div");
++        d.id = "oc-backdrop";
++        d.style.cssText = "position:fixed;inset:0;z-index:-1;background:#000";
++        document.body.appendChild(d);
++      });
++      const capA = await page.screenshot({
++        type: "png",
++        clip: { x: 0, y: 0, width, height },
++        captureBeyondViewport: false,
++      });
++      await page.evaluate(() => {
++        const d = document.getElementById("oc-backdrop");
++        if (d) d.style.background = "#fff";
++      });
++      const capB = await page.screenshot({
++        type: "png",
++        clip: { x: 0, y: 0, width, height },
++        captureBeyondViewport: false,
++      });
++      screenshotBuffer = await unmatteBlackWhite(capA, capB, width, height);
++    } else {
++      screenshotBuffer = Buffer.from(
++        await page.screenshot({
++          type: "png",
++          clip: { x: 0, y: 0, width, height },
++          captureBeyondViewport: false,
++        })
++      );
++    }
+ 
+     exportCount++;
+ 
+-    // Post-process with Sharp: enforce sRGB
+-    const processed = await sharp(screenshotBuffer)
++    // Post-process with Sharp: enforce sRGB; re-composite photo base if any
++    const base = photoDataUri
++      ? await sharp(Buffer.from(photoDataUri.split(",")[1], "base64"))
++          .resize(width, height, { fit: "cover" })
++          .png()
++          .toBuffer()
++      : null;
++    const processed = await (base
++      ? sharp(base).composite([{ input: screenshotBuffer }])
++      : sharp(screenshotBuffer)
++    )
+       .toColorspace("srgb")
+       .png()
        .toBuffer();
  
      return processed;
@@ -121,7 +253,7 @@ index 06147f4..fc7fe2c 100644
   */
  export async function exportAllSlides(
    slides: Slide[],
-@@ -133,18 +166,30 @@ export async function exportAllSlides(
+@@ -133,18 +267,30 @@ export async function exportAllSlides(
    onProgress?: (current: number, total: number) => void
  ): Promise<{ name: string; buffer: Buffer }[]> {
    const results: { name: string; buffer: Buffer }[] = [];

@@ -4,7 +4,6 @@
   "campaign": "new-year-2027",
   "utmContent": "your-6am-people",
   "publishedVia": "open-carrusel studio API",
-  "carouselId": "aaec2683-393e-4e87-b762-891470756a23",
   "notes": "Rotation position 3. First post fully in the sitting-beside voice (docs/voice.md): feeling before fix, no exclamation, door stays open.",
   "sequence": 3,
   "rootFact": {
@@ -12,5 +11,6 @@
     "type": "belief",
     "source": "Declared belief — Rogers (unconditional positive regard) and Godin (tribes) as its intellectual parents, held as ours"
   },
-  "hook": "New to this city? The boxes are unpacked. The quiet isn't."
+  "hook": "New to this city? The boxes are unpacked. The quiet isn't.",
+  "carouselId": "c930222d-75a4-45b0-b007-1bd8ab37f81a"
 }

@@ -28,6 +28,29 @@ const wrap = (inner) => `
 <div style="width:100%;height:100%;background:${C.cream};${B};display:flex;flex-direction:column;
      padding:72px;box-sizing:border-box;overflow:hidden">${inner}</div>`;
 
+// Photography layer (docs/design-perception.md §photography): a full-bleed
+// photo sets the mood pre-attentively — the pattern interrupt that stops the
+// scroll (docs/instagram-attention.md) — and a transparent veil of cream over
+// it keeps the palette and the WCAG contrast law intact. Text never sits on
+// bare photography; it always sits on the veil.
+const fs = require('fs');
+const path = require('path');
+const photoCache = {};
+const photoDataUri = (file) => {
+  if (!photoCache[file]) {
+    const buf = fs.readFileSync(path.join(__dirname, '..', 'assets', 'photos', file));
+    photoCache[file] = `data:image/jpeg;base64,${buf.toString('base64')}`;
+  }
+  return photoCache[file];
+};
+const wrapPhoto = (photoFile, veil, inner) => `
+<div style="width:100%;height:100%;position:relative;${B};overflow:hidden">
+  <img data-oc-photo="1" src="${photoDataUri(photoFile)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+  <div style="position:absolute;inset:0;background:rgba(255,251,245,${veil})"></div>
+  <div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;
+       padding:72px;box-sizing:border-box">${inner}</div>
+</div>`;
+
 // Orientation layer: small, tracked-out, top-left — tells the eye where it is.
 const kicker = (t) => `<div style="${H};font-size:28px;color:${C.deepSaffron};letter-spacing:4px">${t}</div>`;
 
@@ -80,4 +103,4 @@ const ctaButton = (t) => `
 <div style="margin-top:48px;display:inline-block;background:${C.rust};color:${C.cream};
      font-size:34px;padding:26px 44px;border-radius:999px">${t}</div>`;
 
-module.exports = { C, H, B, wrap, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton };
+module.exports = { C, H, B, wrap, wrapPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton };
