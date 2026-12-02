@@ -40,6 +40,15 @@
   .card a{font-size:14px;font-weight:600;text-decoration:none}
   footer{border-top:1px solid #eadfcd;padding:40px 0 64px;color:var(--ink-soft);font-size:14.5px}
   .voice{font-family:'Playfair Display',serif;font-size:clamp(22px,3.2vw,30px);color:var(--teal);max-width:760px;line-height:1.5}
+  .lineup{display:flex;flex-direction:column;gap:0;border-top:1px solid #eadfcd}
+  .row{display:flex;gap:24px;padding:26px 4px;border-bottom:1px solid #eadfcd;align-items:flex-start}
+  .num{font-family:'Playfair Display',serif;font-size:30px;color:var(--bright);font-weight:700;min-width:52px;line-height:1.1}
+  .row h3{color:var(--rust);font-size:20px;margin-bottom:4px}
+  .row .pair{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--saffron);font-weight:600;margin-bottom:6px}
+  .row p{font-size:15px;color:var(--ink-soft);max-width:680px}
+  .row .cite{font-size:13px;color:var(--teal);margin-top:6px}
+  .thumb{flex:none;width:120px;border-radius:10px;box-shadow:0 2px 10px rgba(124,45,18,.12)}
+  @media(max-width:640px){.row{flex-direction:column}.thumb{width:180px}}
 </style>
 </head>
 <body>
@@ -146,6 +155,109 @@
       <img src="content/variations/cosmic/slide-2.png" alt="Cosmic style — the 4-7-8 steps">
     </div>
   </div>
+</section>
+
+<section>
+  <div class="kicker">The lineup</div>
+  <h2>Designs and marketing principles, one by one</h2>
+  <p class="sub">Each design language paired with the principle it actually carries — and the rotation strategy it best serves. Then the six marketing principles in their fixed rotation order. Every pairing is a decision, not a decoration.</p>
+
+  <h3 class="serif" style="color:var(--teal);margin:8px 0 4px">The four design languages</h3>
+  <div class="lineup">
+    <div class="row">
+      <div class="num">1</div>
+      <img class="thumb" src="content/variations/cafe/slide-1.png" alt="Cafe design language">
+      <div>
+        <div class="pair">Cafe → serves R3 Community · R2 Accessibility</div>
+        <h3>Warmth lowers the guard before a word is read</h3>
+        <p>Soft cards, warm browns, generous rounding. The visitor feels welcomed by the shape of the page before reading a single line — hospitality as the first proof of belonging. Fully brand-compatible.</p>
+        <p class="cite">Principle: shape-before-text — <a href="https://github.com/shivaram19/adinath-growth-platform/blob/main/docs/design-perception.md">docs/design-perception.md</a> · tokens: <a href="https://github.com/bergside/awesome-design-skills">awesome-design-skills/cafe</a></p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">2</div>
+      <img class="thumb" src="content/variations/bento/slide-1.png" alt="Bento design language">
+      <div>
+        <div class="pair">Bento → serves R1 Science · R6 Habit</div>
+        <h3>One idea per cell respects the working mind</h3>
+        <p>The rounded grid chunks evidence into cells the eye can hold one at a time — the science of 4-7-8 becomes scannable without becoming shallow. Brand-compatible; the natural home for data slides.</p>
+        <p class="cite">Principle: chunking &amp; cognitive load — Miller (1956), <em>The Magical Number Seven</em>; Sweller, Cognitive Load Theory · tokens: <a href="https://github.com/bergside/awesome-design-skills">awesome-design-skills/bento</a></p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">3</div>
+      <img class="thumb" src="content/variations/cosmic/slide-1.png" alt="Cosmic design language">
+      <div>
+        <div class="pair">Cosmic → serves R1 for the after-hours tech scroller (S1)</div>
+        <h3>Novelty captures attention — then it must hand over to trust</h3>
+        <p>Gradients and orbs trigger the orienting response: the thumb stops. But novelty wears, and calm is the brand — so cosmic is a seasoning for the late-night developer scroll, never the default skin.</p>
+        <p class="cite">Principle: attention via the orienting response — Sokolov (1963) · tokens: <a href="https://github.com/bergside/awesome-design-skills">awesome-design-skills/cosmic</a></p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">4</div>
+      <img class="thumb" src="content/variations/brutalism/slide-1.png" alt="Brutalism design language">
+      <div>
+        <div class="pair">Brutalism → serves nothing here — kept as the counter-example</div>
+        <h3>Attention through violation — but it shouts, and we sit beside</h3>
+        <p>Hard borders and raw blocks seize the eye by breaking expectation. That is exactly the problem: it violates the sitting-beside voice (I8). Published as proof of what we will not do, so the boundary is visible.</p>
+        <p class="cite">Principle: the boundary defines the brand — <a href="https://github.com/shivaram19/adinath-growth-platform/blob/main/docs/voice.md">docs/voice.md</a> · tokens: <a href="https://github.com/bergside/awesome-design-skills">awesome-design-skills/brutalism</a></p>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="serif" style="color:var(--teal);margin:48px 0 4px">The six marketing principles, in rotation order</h3>
+  <div class="lineup">
+    <div class="row">
+      <div class="num">R1</div>
+      <div>
+        <h3>Evidence you can feel tonight</h3>
+        <p>A free, provable tonight-win: breathwork with the science shown on the slide. For tech-corridor workers who trust what they can test.</p>
+        <p class="cite">Lineage: Desikachar (breath-led therapy) · Cialdini (reciprocity) · Fogg (shrink the behavior) · root fact: Fincham et al. 2023 cortisol meta-analysis</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">R2</div>
+      <div>
+        <h3>Nobody is too stiff for yoga</h3>
+        <p>The thing you think disqualifies you is the exact reason to come. Flexibility is the result, not the entry ticket.</p>
+        <p class="cite">Lineage: Iyengar (props + alignment = access) · Krishnamacharya (fit the person, not the person to the practice)</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">R3</div>
+      <div>
+        <h3>Your 6am people</h3>
+        <p>Belonging as the product — the studio as the third place for a city of migrants. People stay where they are expected.</p>
+        <p class="cite">Lineage: Godin (tribes) · Rogers (unconditional positive regard) · Oldenburg (the third place)</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">R4</div>
+      <div>
+        <h3>Five minutes from your desk</h3>
+        <p>Local anchors — Ecospace, ORR, Panathur — remove the commute excuse. Zero-friction convenience, honestly stated.</p>
+        <p class="cite">Lineage: Thaler &amp; Sunstein (defaults) · Polak (design for real constraints)</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">R5</div>
+      <div>
+        <h3>Members star in the story</h3>
+        <p>Real member journeys — struggle honestly shown, transformation earned. Next in the rotation, sequence 5.</p>
+        <p class="cite">Lineage: Campbell (hero's journey) · Cialdini (social proof) · Luca (reviews → revenue)</p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="num">R6</div>
+      <div>
+        <h3>Become someone who shows up</h3>
+        <p>Identity over motivation — streaks, day-N check-ins, the promise kept. For participants mid-journey in the challenge.</p>
+        <p class="cite">Lineage: Fogg (anchor + celebrate) · Clear (identity votes) · Frankl (meaning)</p>
+      </div>
+    </div>
+  </div>
+  <p class="sub" style="margin-top:24px">Rotation is mechanical: one strategy per post, cycling R1→R6, enforced by <a href="https://github.com/shivaram19/adinath-growth-platform/blob/main/content/validate-rotation.js"><code>validate-rotation.js</code></a> under the nine-rule coherence contract. Designs rotate too — the doctrine is the constant, the skin is a choice.</p>
 </section>
 
 <section>
