@@ -13,13 +13,13 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1506126613408-eca07ce68773.jpg'; // meditation silhouette, warm sunrise (Unsplash)
 
 const slides = [
   // 1 — hook (S1 tech workers: sleep + racing mind)
-  wrapPhoto(PHOTO, 0.80, `
+  wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · BREATHWORK 101')}
     <div style="margin-top:150px">
     ${focal('Mind racing<br/>at 11pm?', 96)}
@@ -28,7 +28,7 @@ const slides = [
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
   // 2 — the technique: the rings teach the ratio before a word is read
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('THE 4-7-8 BREATH')}
     <div style="display:flex;align-items:center;gap:56px;margin-top:64px">
       ${breathRings()}
@@ -42,7 +42,7 @@ const slides = [
     ${footer('No mat. No app. No experience needed.')}
   `),
   // 3 — why it works (evidence-first for S1)
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('WHY IT WORKS')}
     ${focal('Long exhales tell your body: <span style="color:' + C.deepSaffron + '">you are safe.</span>', 60)}
     ${lead('Slow breathing stimulates the vagus nerve, shifts you into \u201crest and digest\u201d, and lowers cortisol — the stress hormone keeping you wired.', 34)}
@@ -50,7 +50,7 @@ const slides = [
     ${footer('Science first. Always.')}
   `),
   // 4 — when to use it (local anchors)
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('WHEN TO USE IT')}
     <div style="margin-top:96px;display:flex;flex-direction:column;gap:72px">
       ${arrowRow('Lights off, mind on — <b style="color:' + C.rust + '">before sleep</b>', 42)}
@@ -60,7 +60,7 @@ const slides = [
     ${footer('Stress does not book appointments. Neither should relief.')}
   `),
   // 5 — CTA (routes to the 21-day challenge)
-  wrapPhoto(PHOTO, 0.88, `
+  wrapPhoto(PHOTO, { veil: 0.9, gradient: true }, `
     ${kicker('START TONIGHT')}
     ${focal('Then make it a habit —<br/>with us.', 72)}
     ${lead('Join the <b>21-Day New Year Challenge</b> at Adinath Yoga.<br/>Guided breathwork, beginners welcome, all faiths welcome.', 36)}

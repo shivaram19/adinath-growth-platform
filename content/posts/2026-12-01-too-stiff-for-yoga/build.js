@@ -12,13 +12,13 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, callout, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1588286840104-8957b019727f.jpg';
 
 const slides = [
   // 1 — hook: name the disqualifier
-  wrapPhoto(PHOTO, 0.80, `
+  wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · FIRST-TIMERS')}
     <div style="margin-top:150px">
     ${focal('Too stiff<br/>for yoga?', 104)}
@@ -27,7 +27,7 @@ const slides = [
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
   // 2 — the Iyengar truth
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('THE TRUTH')}
     ${focal('Flexibility is the <span style="color:' + C.deepSaffron + '">result</span>,<br/>not the entry ticket.', 62)}
     ${lead('Blocks, straps, chairs, walls — the practice adapts to your body, never the other way around. A stiff back is a starting point, not a verdict.', 34)}
@@ -35,7 +35,7 @@ const slides = [
     ${footer('The tool bends. You don\u2019t have to — yet.')}
   `),
   // 3 — who is actually on the mats
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('WHO SHOWS UP AT 6AM')}
     <div style="margin-top:88px;display:flex;flex-direction:column;gap:60px">
       ${arrowRow('Desk backs that haven\u2019t touched their toes since school', 40)}
@@ -45,7 +45,7 @@ const slides = [
     ${footer('Nobody in our studio looks like Instagram. That\u2019s the point.')}
   `),
   // 4 — what a first class feels like (Rogers: no judgment)
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('YOUR FIRST CLASS')}
     <div style="margin-top:80px;display:flex;flex-direction:column;gap:56px;font-size:38px;color:${C.teal};line-height:1.45">
       <div><b style="color:${C.rust}">No experience assumed.</b> The teacher demonstrates everything, twice.</div>
@@ -55,7 +55,7 @@ const slides = [
     ${footer('Sixty minutes. You will surprise yourself.')}
   `),
   // 5 — CTA: trial class
-  wrapPhoto(PHOTO, 0.88, `
+  wrapPhoto(PHOTO, { veil: 0.9, gradient: true }, `
     ${kicker('COME AS YOU ARE')}
     ${focal('Your stiff back<br/>is welcome here.', 72)}
     ${lead('Book a trial class this week — or jump straight into the <b>21-Day New Year Challenge</b>. Beginners lead the room, not lag behind it.', 36)}

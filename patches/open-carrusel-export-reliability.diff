@@ -14,7 +14,7 @@ index 0303319..1aaa865 100644
 +  }
  }
 diff --git a/src/lib/export-slides.ts b/src/lib/export-slides.ts
-index 06147f4..17ce0fa 100644
+index 06147f4..65ea2a9 100644
 --- a/src/lib/export-slides.ts
 +++ b/src/lib/export-slides.ts
 @@ -1,8 +1,15 @@
@@ -108,7 +108,7 @@ index 06147f4..17ce0fa 100644
   */
  export async function exportSlide(
    slide: Slide,
-@@ -84,48 +138,128 @@ export async function exportSlide(
+@@ -84,48 +138,135 @@ export async function exportSlide(
      inlineFontCss: inlinedFontCss,
    });
  
@@ -123,11 +123,14 @@ index 06147f4..17ce0fa 100644
 +  // so studio previews are unaffected.
 +  let exportHtml = fullHtml;
 +  let photoDataUri: string | null = null;
++  let photoBlur = 0;
 +  const photoImg = exportHtml.match(/<img\b[^>]*\bdata-oc-photo\b[^>]*>/);
 +  if (photoImg) {
 +    const srcMatch = photoImg[0].match(/\bsrc="(data:image\/[^"]+)"/);
 +    if (srcMatch) {
 +      photoDataUri = srcMatch[1];
++      const blurMatch = photoImg[0].match(/\bdata-oc-blur="(\d+)"/);
++      photoBlur = blurMatch ? parseInt(blurMatch[1], 10) : 0;
 +      exportHtml = exportHtml.replace(photoImg[0], "");
 +    }
 +  }
@@ -221,8 +224,12 @@ index 06147f4..17ce0fa 100644
 -    const processed = await sharp(screenshotBuffer)
 +    // Post-process with Sharp: enforce sRGB; re-composite photo base if any
 +    const base = photoDataUri
-+      ? await sharp(Buffer.from(photoDataUri.split(",")[1], "base64"))
-+          .resize(width, height, { fit: "cover" })
++      ? await (photoBlur > 0
++          ? sharp(Buffer.from(photoDataUri.split(",")[1], "base64"))
++              .resize(width, height, { fit: "cover" })
++              .blur(photoBlur)
++          : sharp(Buffer.from(photoDataUri.split(",")[1], "base64")).resize(width, height, { fit: "cover" })
++        )
 +          .png()
 +          .toBuffer()
 +      : null;
@@ -253,7 +260,7 @@ index 06147f4..17ce0fa 100644
   */
  export async function exportAllSlides(
    slides: Slide[],
-@@ -133,18 +267,30 @@ export async function exportAllSlides(
+@@ -133,18 +274,30 @@ export async function exportAllSlides(
    onProgress?: (current: number, total: number) => void
  ): Promise<{ name: string; buffer: Buffer }[]> {
    const results: { name: string; buffer: Buffer }[] = [];

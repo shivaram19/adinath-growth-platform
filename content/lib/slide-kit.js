@@ -43,12 +43,39 @@ const photoDataUri = (file) => {
   }
   return photoCache[file];
 };
-const wrapPhoto = (photoFile, veil, inner) => `
+const wrapPhoto = (photoFile, opts, inner) => {
+  if (typeof opts === 'number') opts = { veil: opts };
+  const { veil = 0.82, blur = 0, gradient = false } = opts;
+  // Trending treatment 1 — directional gradient scrim: the photo breathes at
+  // the top, the veil deepens toward the text zone. Per-pixel alpha survives
+  // export because the exporter's un-matting solves alpha per pixel.
+  const layer = gradient
+    ? `background:linear-gradient(180deg, rgba(255,251,245,${(veil * 0.55).toFixed(2)}) 0%, rgba(255,251,245,${veil.toFixed(2)}) 52%, rgba(255,251,245,${Math.min(veil + 0.1, 0.97).toFixed(2)}) 100%)`
+    : `background:rgba(255,251,245,${veil})`;
+  return `
 <div style="width:100%;height:100%;position:relative;${B};overflow:hidden">
-  <img data-oc-photo="1" src="${photoDataUri(photoFile)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
-  <div style="position:absolute;inset:0;background:rgba(255,251,245,${veil})"></div>
+  <img data-oc-photo="1"${blur ? ` data-oc-blur="${blur}"` : ''} src="${photoDataUri(photoFile)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+  <div style="position:absolute;inset:0;${layer}"></div>
   <div style="position:relative;width:100%;height:100%;display:flex;flex-direction:column;
        padding:72px;box-sizing:border-box">${inner}</div>
+</div>`;
+};
+
+// Trending treatment 2 — glass card on a photo canvas: the photo runs
+// full-bleed (blurred + lightly veiled) and the content sits on a frosted
+// rounded panel inset from the edges — the card-on-canvas layout current in
+// 2026 social design. Step and evidence slides use this so the background is
+// present everywhere without ever fighting the text.
+const wrapCardPhoto = (photoFile, inner) => `
+<div style="width:100%;height:100%;position:relative;${B};overflow:hidden">
+  <img data-oc-photo="1" data-oc-blur="14" src="${photoDataUri(photoFile)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
+  <div style="position:absolute;inset:0;background:rgba(255,251,245,0.45)"></div>
+  <div style="position:relative;width:100%;height:100%;padding:44px;box-sizing:border-box">
+    <div style="width:100%;height:100%;box-sizing:border-box;background:rgba(255,251,245,0.9);
+         border:1px solid rgba(255,255,255,0.65);border-radius:40px;
+         box-shadow:0 24px 60px rgba(124,45,18,0.18);padding:56px;
+         display:flex;flex-direction:column;overflow:hidden">${inner}</div>
+  </div>
 </div>`;
 
 // Orientation layer: small, tracked-out, top-left — tells the eye where it is.
@@ -103,4 +130,4 @@ const ctaButton = (t) => `
 <div style="margin-top:48px;display:inline-block;background:${C.rust};color:${C.cream};
      font-size:34px;padding:26px 44px;border-radius:999px">${t}</div>`;
 
-module.exports = { C, H, B, wrap, wrapPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton };
+module.exports = { C, H, B, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton };

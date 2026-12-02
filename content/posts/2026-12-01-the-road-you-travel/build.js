@@ -14,14 +14,14 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1449824913935-59a10b8d2000.jpg';
 const quiet = (html, mt = 140) => `<div style="margin-top:${mt}px">${html}</div>`;
 
 const slides = [
   // 1 — the particular is the universal: their exact morning
-  wrapPhoto(PHOTO, 0.80, `
+  wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · PANATHUR ROAD')}
     ${quiet(`
       ${focal('You pass us<br/>every morning.', 84)}
@@ -30,7 +30,7 @@ const slides = [
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
   // 2 — we have stood where you stand
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('WE KNOW THAT ROAD')}
     ${quiet(`
       ${focal('The road knows<br/>your hurry.', 76)}
@@ -39,7 +39,7 @@ const slides = [
     ${footer('A studio is not a destination. It is a pause on a road you already walk.')}
   `),
   // 3 — five minutes, made felt
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('WHAT IS FIVE MINUTES, REALLY')}
     ${quiet(`
       ${focal('One turn off a road<br/>you already travel.', 60)}
@@ -48,7 +48,7 @@ const slides = [
     ${footer('No new route to learn. Just one turn, taken gently.')}
   `),
   // 4 — not another errand
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('THE DIFFERENCE')}
     ${quiet(`
       ${focal('Not another errand.<br/>A return.', 80)}
@@ -57,7 +57,7 @@ const slides = [
     ${footer('The road takes you to work. This part of it brings you home.')}
   `),
   // 5 — soft CTA: the red light as the messenger
-  wrapPhoto(PHOTO, 0.88, `
+  wrapPhoto(PHOTO, { veil: 0.9, gradient: true }, `
     ${kicker('WHEN THE LIGHT TURNS RED')}
     ${quiet(`
       ${focal('Remember us.', 96)}

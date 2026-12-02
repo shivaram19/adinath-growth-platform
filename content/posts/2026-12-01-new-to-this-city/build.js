@@ -14,14 +14,14 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, kicker, footer, focal, lead, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1545205597-3d9d02c29597.jpg';
 const quiet = (html, mt = 150) => `<div style="margin-top:${mt}px">${html}</div>`;
 
 const slides = [
   // 1 — sit beside the loneliness first (rule 5)
-  wrapPhoto(PHOTO, 0.80, `
+  wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · FOR THE NEW IN TOWN')}
     ${quiet(`
       ${focal('New to this city?', 92)}
@@ -30,7 +30,7 @@ const slides = [
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
   // 2 — name what the loneliness actually is
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('THE PART NOBODY MENTIONS')}
     ${quiet(`
       ${focal('The hardest part of a new city isn\u2019t the commute.', 56)}
@@ -39,7 +39,7 @@ const slides = [
     ${footer('If you know this feeling, this post is for you.')}
   `),
   // 3 — the belonging, shown small and specific
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('THEN THERE\u2019S 6AM')}
     <div style="margin-top:80px;display:flex;flex-direction:column;gap:56px">
       ${arrowRow('Same faces, every morning — slowly becoming friends', 38)}
@@ -49,7 +49,7 @@ const slides = [
     ${footer('A studio is four walls. A sangha is a place to be known.')}
   `),
   // 4 — what this actually is (the reader is never broken, rule 6)
-  wrap(`
+  wrapCardPhoto(PHOTO, `
     ${kicker('WHAT WE ACTUALLY OFFER')}
     ${quiet(`
       ${focal('Not fitness.<br/>Somewhere to belong.', 64)}
@@ -58,7 +58,7 @@ const slides = [
     ${footer('All faiths, all languages, all levels — one room.')}
   `),
   // 5 — soft CTA: the door stays open
-  wrapPhoto(PHOTO, 0.88, `
+  wrapPhoto(PHOTO, { veil: 0.9, gradient: true }, `
     ${kicker('WHEN YOU\u2019RE READY')}
     ${quiet(`
       ${focal('There\u2019s a mat here<br/>with your name on it.', 64)}
