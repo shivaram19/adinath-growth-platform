@@ -37,8 +37,10 @@ Derived from [audience-personas](audience-personas.md) (who we're attracting) an
 | `2026-12-01-too-stiff-for-yoga` | **R2** accessibility | shipped, exported, attributed |
 | `2026-12-01-new-to-this-city` | **R3** community — first post fully in the sitting-beside voice ([voice](voice.md)) | shipped, exported, attributed |
 | `2026-12-01-the-road-you-travel` | **R4** local-life — poet's register: the reader's commute as the beloved's road (Kalidasa's messenger method) | shipped, exported, attributed |
+| `2026-12-03-the-ones-who-came` | **R5** social-proof — Campbell inverted: reader is hero, members are mentors; real Google reviews referenced, no quote fabricated | shipped, exported, attributed |
+| `2026-12-03-someone-who-shows-up` | **R6** habit-identity — Clear's votes, Fogg's anchor + celebrate, Frankl's space; each researcher named on-slide | shipped, exported, attributed |
 
-Next up in rotation: **R5 social-proof** ("members star in the story").
+The first full cycle R1 → R6 is complete. Next up: the rotation begins again at **R1 science-breathwork** with a fresh angle (the opener's promise, deepened — e.g. the 4-7-8 follow-up: "you tried it; here is what week two feels like").
 
 ## Running the check
 

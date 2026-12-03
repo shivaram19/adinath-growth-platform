@@ -1,0 +1,16 @@
+{
+  "post": "2026-12-03-someone-who-shows-up",
+  "strategy": "R6-habit-identity",
+  "campaign": "new-year-2027",
+  "utmContent": "someone-who-shows-up",
+  "publishedVia": "open-carrusel studio API",
+  "sequence": 6,
+  "notes": "Rotation position 6 — completes the first full cycle R1..R6. Identity over motivation: Clear's identity votes, Fogg's anchor + celebrate, Frankl's space between stimulus and choice. Each researcher is named on the slide that carries their idea.",
+  "rootFact": {
+    "text": "Habits hold when they are anchored to moments that already exist and repeated as identity votes — not willed into being by motivation",
+    "type": "fact",
+    "source": "Fogg, Tiny Habits (2019) & Clear, Atomic Habits (2018) — behavior research summarized in docs/creative-lineage.md"
+  },
+  "hook": "You don't need motivation. You need a Tuesday.",
+  "carouselId": "2531ca89-962c-45df-8962-b12439d8cf61"
+}

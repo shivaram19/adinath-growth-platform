@@ -1,0 +1,16 @@
+{
+  "post": "2026-12-03-the-ones-who-came",
+  "strategy": "R5-social-proof",
+  "campaign": "new-year-2027",
+  "utmContent": "the-ones-who-came",
+  "publishedVia": "open-carrusel studio API",
+  "sequence": 5,
+  "notes": "Rotation position 5. Campbell's hero's journey inverted: the reader is the hero, existing members are the mentors at the threshold. Honesty contract — no member quote is fabricated; the post points to real public Google reviews and invites the reader to ask members after class (Cialdini social proof, Luca reviews-to-revenue).",
+  "rootFact": {
+    "text": "Adinath's members began as beginners on this same road, and their Google reviews tell those beginnings in their own words",
+    "type": "fact",
+    "source": "Owner's Google Business Profile — https://share.google/3bgABwQoq9EbJ9GLu (reviews are real and public; this post fabricates no quotation)"
+  },
+  "hook": "Someone on your street was once where you are.",
+  "carouselId": "1783e5d9-95ca-4daa-84f4-94d8d783c0c1"
+}
