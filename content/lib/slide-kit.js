@@ -125,9 +125,32 @@ const arrowRow = (html, size = 38) => `
   <span style="color:${C.saffron};${H};font-size:${size + 8}px">→</span>&nbsp; ${html}
 </div>`;
 
+// Progress dots — the attention-span contract made visible. A reader who
+// knows how many slides remain swipes further (goal-gradient effect: Hull
+// 1932; progress indicators in steppers — see docs/instagram-attention.md).
+// Colors stay on the light side: deepSaffron active dot on a translucent
+// cream pill, readable over both photo scrims and glass cards.
+const progressPill = (i, n) => `
+<div style="position:absolute;top:52px;right:60px;z-index:10;display:flex;align-items:center;gap:12px;
+     background:rgba(255,251,245,0.72);border:1px solid rgba(255,255,255,0.6);border-radius:999px;
+     padding:14px 22px;box-shadow:0 6px 20px rgba(124,45,18,0.10)">
+  ${Array.from({ length: n }, (_, k) =>
+    k + 1 === i
+      ? `<div style="width:34px;height:14px;border-radius:999px;background:${C.deepSaffron}"></div>`
+      : `<div style="width:14px;height:14px;border-radius:50%;background:rgba(124,45,18,0.22)"></div>`
+  ).join('')}
+</div>`;
+
+// Stamp every slide of a carousel with its position. Applied once to the
+// slides array in each post's build.js: withProgress([...]).
+const withProgress = (slides) =>
+  slides.map((html, i) =>
+    html.replace(/(<div style="width:100%;height:100%;position:relative[^>]*>)/,
+      `$1${progressPill(i + 1, slides.length)}`));
+
 // The single action. One per carousel, always slide 5.
 const ctaButton = (t) => `
 <div style="margin-top:48px;display:inline-block;background:${C.rust};color:${C.cream};
      font-size:34px;padding:26px 44px;border-radius:999px">${t}</div>`;
 
-module.exports = { C, H, B, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton };
+module.exports = { C, H, B, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton, progressPill, withProgress };

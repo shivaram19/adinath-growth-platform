@@ -13,11 +13,11 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, withProgress, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1506126613408-eca07ce68773.jpg'; // meditation silhouette, warm sunrise (Unsplash)
 
-const slides = [
+const slides = withProgress([
   // 1 — hook (S1 tech workers: sleep + racing mind)
   wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · BREATHWORK 101')}
@@ -67,7 +67,7 @@ const slides = [
     ${ctaButton('WhatsApp us · link in bio')}
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
-];
+]);
 
 const caption = {
   caption: `Mind racing at 11pm? Try the 4-7-8 breath — 2 minutes, free, works tonight. ನಿಮ್ಮ ಉಸಿರು, ನಿಮ್ಮ ಶಕ್ತಿ. 🌬️\n\nIn 4 · Hold 7 · Out 8 — repeat 4 cycles. Slow exhales calm the nervous system and lower cortisol (backed by a 2023 Scientific Reports meta-analysis of 12 trials).\n\nReady to make it a habit? Join our 21-Day New Year Challenge — beginners and all faiths welcome. WhatsApp us (link in bio) or drop in: Panathur Road, Bengaluru.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=478-breathing`,

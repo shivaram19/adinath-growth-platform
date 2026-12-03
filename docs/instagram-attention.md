@@ -109,6 +109,30 @@ third-party watermarks (no reposted TikToks), original content, audio where
 relevant. Our carousels are rendered from our own slide-kit — original by
 construction.
 
+## Slide count, progress dots, and light
+
+**Slide count is an attention-span budget.** The 5–7 slide sweet spot
+([REPORTED], above) exists because every swipe costs a unit of attention —
+attention is a depleting resource, not a tap ([PRACTITIONER], Nelson-Field's
+attention research frames it as seconds earned, not impressions bought). Our
+posts ship at 5 slides: hook, teach, prove, situate, invite. Each slide must
+repay its swipe.
+
+**Progress dots make the budget visible.** A reader who can see how many
+slides remain swipes further — the goal-gradient effect: effort accelerates
+as the goal nears (Hull 1932, *The Goal-Gradient Hypothesis*; replicated in
+loyalty-program research, Kivetz, Urminsky & Zheng 2006). Every slide
+carries the dot pill (active slide elongated in deep saffron on a
+translucent cream pill), stamped mechanically by `withProgress()` in
+slide-kit — no post can forget it.
+
+**Light is essential.** The feed is a dim, noisy place; a light frame is
+both the pattern interrupt and the brand: morning-light cream, never dark
+mode. Dark scrims shout across the room; a light veil sits beside. This is
+also why the pill, the cards, and the veils are all translucent *cream* —
+the light stays even when a photo runs underneath. Enforced by palette: the
+slide-kit has no dark background token at all.
+
 ## How attention serves the doctrine, not the reverse
 
 Attention is the door, not the room. The rotation (R1→R6) decides *what*

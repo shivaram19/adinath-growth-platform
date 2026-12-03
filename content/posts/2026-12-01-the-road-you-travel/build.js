@@ -14,12 +14,12 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, withProgress, kicker, footer, focal, lead, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1449824913935-59a10b8d2000.jpg';
 const quiet = (html, mt = 140) => `<div style="margin-top:${mt}px">${html}</div>`;
 
-const slides = [
+const slides = withProgress([
   // 1 — the particular is the universal: their exact morning
   wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · PANATHUR ROAD')}
@@ -66,7 +66,7 @@ const slides = [
     `, 90)}
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
-];
+]);
 
 const caption = {
   caption: `You pass us every morning. 8:40, near the signal — the same streetlight counts you to work.\n\nThe horns at the junction, the deadline in your pocket, the elevator rush at Ecospace. We know that road; we have stood at that same red light. रास्ता वही, सफ़र नया — same road, new journey.\n\nBetween the signal and your desk there is a room, a mat, and a slower breath. Not another errand — a return. Ten quiet minutes before the day begins spending you.\n\nA trial class, or the 21-Day New Year Challenge. When the light turns red, remember us — the mat is five minutes from everything you already do.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=the-road-you-travel`,

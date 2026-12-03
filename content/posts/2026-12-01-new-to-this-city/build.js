@@ -14,12 +14,12 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, withProgress, kicker, footer, focal, lead, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1545205597-3d9d02c29597.jpg';
 const quiet = (html, mt = 150) => `<div style="margin-top:${mt}px">${html}</div>`;
 
-const slides = [
+const slides = withProgress([
   // 1 — sit beside the loneliness first (rule 5)
   wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · FOR THE NEW IN TOWN')}
@@ -67,7 +67,7 @@ const slides = [
     `, 100)}
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
-];
+]);
 
 const caption = {
   caption: `New to this city? The boxes are unpacked. The quiet isn't.\n\nThe hardest part of a new city isn't the commute — it's dinner alone on a Tuesday, a whole day where nobody said your name. नए शहर में अकेलापन सबसे भारी होता है।\n\nThen there's 6am. Same faces, slowly becoming friends. Someone who notices when you don't come. "We saved you a spot."\n\nThat's what we actually offer at Adinath — not just yoga, but somewhere to belong. All faiths, all languages, all levels. When you're ready, there's a mat here with your name on it: a trial class, or the 21-Day New Year Challenge. The door stays open.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=your-6am-people`,

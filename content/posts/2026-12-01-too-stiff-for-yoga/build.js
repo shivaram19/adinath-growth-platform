@@ -12,11 +12,11 @@ const zlib = require('zlib');
 const STUDIO = process.env.CARRUSEL_URL || 'http://127.0.0.1:3000';
 const OUT = __dirname;
 
-const { C, H, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, arrowRow, ctaButton } = require('../../lib/slide-kit');
+const { C, H, wrap, wrapPhoto, wrapCardPhoto, withProgress, kicker, footer, focal, lead, callout, arrowRow, ctaButton } = require('../../lib/slide-kit');
 
 const PHOTO = '1588286840104-8957b019727f.jpg';
 
-const slides = [
+const slides = withProgress([
   // 1 — hook: name the disqualifier
   wrapPhoto(PHOTO, { veil: 0.85, gradient: true }, `
     ${kicker('ADINATH YOGA · FIRST-TIMERS')}
@@ -62,7 +62,7 @@ const slides = [
     ${ctaButton('WhatsApp us · link in bio')}
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
   `),
-];
+]);
 
 const caption = {
   caption: `Too stiff for yoga? That's exactly who walks in every morning. \n\nFlexibility is the result, not the entry ticket — blocks, straps and chairs adapt the practice to your body (a method from B.K.S. Iyengar's Light on Yoga, 1966). Desk backs, 50+ knees, first-timers: our 6am mats are full of people who thought they couldn't.\n\nCome as you are: book a trial class this week, or join the 21-Day New Year Challenge — beginners lead the room here. WhatsApp us (link in bio): Panathur Road, Bengaluru.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=too-stiff-for-yoga`,
