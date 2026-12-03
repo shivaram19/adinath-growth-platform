@@ -24,9 +24,14 @@ Two research anchors:
 | **S3 newcomer** | migrants new to the city | brand × cafe (welcome) × cosmic (dawn-gradient warmth) | deep-saffron accent, 40px radius, dawn veil |
 | **S4 wise** | health-anxious 40+ | brand × accessibility-first — *the wisest design language is clarity* | +15% type scale, 0.92 card opacity, nothing decorative |
 
-Brutalism contributes nothing to any dialect — it shouts, and the voice sits
-beside (I8). Its exclusion is documented in the variations section of the
-showcase site.
+Brutalism contributes nothing to the *segment* dialects — it shouts, and the
+voice sits beside (I8). But the blend atlas (`content/variations/blends/`)
+goes one step further than exclusion: every language from the variations —
+cafe, bento, cosmic, **and brutalism** — is blended into the brand with the
+same 4-7-8 copy and the same photo. Brutalism tamed keeps its honest
+structure (3px rust frame, square corners, no shadow) and loses only its
+shout. The lesson: a design language's *signature* can always be kept; it is
+only its *volume* that must obey the voice.
 
 Every accent passes WCAG AA on its dialect's cream (teal 8.2:1, rust 8.6:1,
 deep saffron 4.8:1); the light-is-essential law holds in all four — there is
