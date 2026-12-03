@@ -9,3 +9,4 @@ ai-service/target/
 
 # open-carrusel is a vendored OSS service (like n8n) — clone it, don't commit it
 open-carrusel/
+content/permutations/full/
