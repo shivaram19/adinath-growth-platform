@@ -39,8 +39,9 @@ Derived from [audience-personas](audience-personas.md) (who we're attracting) an
 | `2026-12-01-the-road-you-travel` | **R4** local-life — poet's register: the reader's commute as the beloved's road (Kalidasa's messenger method) | shipped, exported, attributed |
 | `2026-12-03-the-ones-who-came` | **R5** social-proof — Campbell inverted: reader is hero, members are mentors; real Google reviews referenced, no quote fabricated | shipped, exported, attributed |
 | `2026-12-03-someone-who-shows-up` | **R6** habit-identity — Clear's votes, Fogg's anchor + celebrate, Frankl's space; each researcher named on-slide | shipped, exported, attributed |
+| `2026-12-03-expectation-vs-reality` | **R1** (cycle 2) science-breathwork — first trend-radar deployment ([trend-radar](trend-radar.md)): the expectation-vs-reality split carrying the opener's root fact as the honest week-one story | shipped, exported, attributed |
 
-The first full cycle R1 → R6 is complete. Next up: the rotation begins again at **R1 science-breathwork** with a fresh angle (the opener's promise, deepened — e.g. the 4-7-8 follow-up: "you tried it; here is what week two feels like").
+The first full cycle R1 → R6 is complete; cycle 2 has begun. Trend formats ride the same rotation (rules T1–T5 in [trend-radar](trend-radar.md)). Next up: **R2 accessibility** — candidate: the expectation-vs-reality treatment of "too stiff" (the honest first-class story), or a POV format for R4.
 
 ## Running the check
 

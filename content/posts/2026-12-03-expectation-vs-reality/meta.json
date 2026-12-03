@@ -1,0 +1,16 @@
+{
+  "post": "2026-12-03-expectation-vs-reality",
+  "strategy": "R1-science-breathwork",
+  "campaign": "new-year-2027",
+  "utmContent": "expectation-vs-reality",
+  "publishedVia": "open-carrusel studio API",
+  "sequence": 7,
+  "notes": "Cycle 2 begins — rotation wraps to R1. First deployment of the trend radar (docs/trend-radar.md): the expectation-vs-reality split (live format — SecretSauce Nov 2026 roundup, Crowbert 2026) carrying the opener's root fact as the honest week-one story. Trend is the vessel; doctrine unchanged.",
+  "rootFact": {
+    "text": "Slow, long-exhale breathing reduces self-reported stress and lowers cortisol — and week one of practicing it is unglamorous, which is normal",
+    "type": "fact",
+    "source": "Fincham et al. 2023, Scientific Reports meta-analysis of 12 RCTs (nature.com/articles/s41598-022-27247-y); format trend verified in docs/trend-radar.md"
+  },
+  "hook": "Expectation vs reality: week one of the 4-7-8 breath.",
+  "carouselId": "f9c6a7af-3c15-4e27-8379-017292d132c8"
+}
