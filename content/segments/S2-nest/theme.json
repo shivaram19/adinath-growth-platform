@@ -1,0 +1,17 @@
+{
+  "dialect": "S2-nest",
+  "segment": "S2 — gated-community families",
+  "label": "FOR THE NEIGHBOURHOOD",
+  "blend": "brand × cafe (warmth, roundness, hospitality as first proof)",
+  "cream": "#FBF3E6",
+  "card": "rgba(251,243,230,0.88)",
+  "accent": "#7C2D12",
+  "accentSoft": "rgba(124,45,18,0.25)",
+  "radius": 48,
+  "veilTop": 0.4,
+  "veilBottom": 0.6,
+  "typeScale": 1,
+  "hook": "School run done. The morning is still yours.",
+  "lead": "A class ten minutes from home, while the house is quiet.",
+  "carouselId": "83804664-2b4b-4745-b9a4-810b256cdbb0"
+}

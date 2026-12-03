@@ -1,0 +1,17 @@
+{
+  "dialect": "S3-newcomer",
+  "segment": "S3 — migrants new to the city",
+  "label": "FOR THE NEW IN TOWN",
+  "blend": "brand × cafe (welcome) × cosmic (a dawn-gradient warmth — belonging as sunrise)",
+  "cream": "#FFFBF5",
+  "card": "rgba(255,251,245,0.86)",
+  "accent": "#B45309",
+  "accentSoft": "rgba(180,83,9,0.25)",
+  "radius": 40,
+  "veilTop": 0.35,
+  "veilBottom": 0.58,
+  "typeScale": 1,
+  "hook": "New city. Same 6am. New people.",
+  "lead": "A mat saved for you, and a room that learns your name.",
+  "carouselId": "ac1f7a1d-ccbc-4e1e-b749-3622cf47b50a"
+}

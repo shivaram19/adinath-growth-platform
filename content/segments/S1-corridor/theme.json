@@ -1,0 +1,17 @@
+{
+  "dialect": "S1-corridor",
+  "segment": "S1 — tech-corridor workers",
+  "label": "FOR THE CORRIDOR",
+  "blend": "brand × bento (structure, evidence chips) × cosmic (teal depth, restrained to a glow)",
+  "cream": "#FDFAF3",
+  "card": "rgba(253,250,243,0.86)",
+  "accent": "#134E4A",
+  "accentSoft": "rgba(19,78,74,0.25)",
+  "radius": 28,
+  "veilTop": 0.35,
+  "veilBottom": 0.55,
+  "typeScale": 1,
+  "hook": "Your mind is still in the meeting.",
+  "lead": "The 4-7-8 breath — five minutes from your desk, two minutes long.",
+  "carouselId": "eebc08bc-e72e-4fc1-bd59-e0bbfc9c9f0a"
+}

@@ -1,0 +1,17 @@
+{
+  "dialect": "S4-wise",
+  "segment": "S4 — health-anxious 40+",
+  "label": "FOR EVERY BODY",
+  "blend": "brand × accessibility-first (the wisest design language is clarity: +15% type, nothing decorative)",
+  "cream": "#FFFBF5",
+  "card": "rgba(255,251,245,0.92)",
+  "accent": "#7C2D12",
+  "accentSoft": "rgba(124,45,18,0.25)",
+  "radius": 36,
+  "veilTop": 0.45,
+  "veilBottom": 0.65,
+  "typeScale": 1.15,
+  "hook": "Your knees have opinions. We listen to them.",
+  "lead": "Gentle, guided, at your pace — all bodies, all faiths, every age.",
+  "carouselId": "d20d94c1-e81b-427a-a38a-2a7a4c0164b7"
+}
