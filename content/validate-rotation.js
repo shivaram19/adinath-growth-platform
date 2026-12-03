@@ -12,6 +12,8 @@
  *       a. every post declares its hook (meta.json hook), max 12 words
  *       b. the caption's first line stands alone and fits 125 chars
  *       c. every post has 4-10 slides
+ *   V9  no studio-speak (I10): captions and hooks use the words the
+ *       audience carries (docs/audience-vocabulary.md)
  *
  * Usage: node content/validate-rotation.js
  */
@@ -130,6 +132,23 @@ for (const p of posts) {
   }
 }
 check('V8c every post has 4-10 slides', slidesOk);
+
+// V9: the words they carry (I10, docs/audience-vocabulary.md) — studio-speak
+// never appears in captions or declared hooks
+let vocabOk = true;
+for (const m of metas) {
+  const capPath = path.join(ROOT, m.post, 'caption.md');
+  const hay = [
+    fs.existsSync(capPath) ? fs.readFileSync(capPath, 'utf-8') : '',
+    typeof m.hook === 'string' ? m.hook : '',
+  ].join('\n').toLowerCase();
+  for (const w of (cfg.bannedVocabulary || [])) {
+    if (hay.includes(w.toLowerCase())) {
+      vocabOk = false; failed++; results.push(`  FAIL  ${m.post}: studio-speak "${w}" (use the words they carry, docs/audience-vocabulary.md)`);
+    }
+  }
+}
+check('V9 no studio-speak: captions and hooks use the words they carry', vocabOk);
 
 console.log('— Content rotation validation —\n');
 console.log(results.join('\n'));

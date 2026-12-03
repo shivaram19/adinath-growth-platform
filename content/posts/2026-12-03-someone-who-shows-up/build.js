@@ -71,7 +71,7 @@ const slides = withProgress([
     ${kicker('DAY ONE IS A TUESDAY')}
     ${quiet(`
       ${focal('Become someone<br/>who shows up.', 84)}
-      ${lead('The 21-Day New Year Challenge begins with one class. Not a transformation — a Tuesday. The rest assembles itself.', 38)}
+      ${lead('The 21-Day New Year Challenge begins with one class. No \'new you\' — just a Tuesday. The rest assembles itself.', 38)}
       ${ctaButton('WhatsApp us · link in bio')}
     `, 90)}
     ${footer('Adinath Yoga &amp; Meditation · Panathur Road, Bengaluru')}
@@ -79,7 +79,7 @@ const slides = withProgress([
 ]);
 
 const caption = {
-  caption: `You don't need motivation. You need a Tuesday.\n\nMotivation is weather — it visits when it likes. Identity is climate: "I am someone who shows up" is not a mood, it is a place you live from.\n\nEvery class is a vote for the person you are becoming (James Clear). Ten minutes counts — anchor it to a moment you already have, and mark it with something warm (BJ Fogg). Between the alarm and the mat there is a space, and in that space is your freedom to choose (Viktor Frankl). Choosing, again and again, quietly becomes who you are.\n\nThe 21-Day New Year Challenge begins with one class. Not a transformation — a Tuesday. The rest assembles itself.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=someone-who-shows-up`,
+  caption: `You don't need motivation. You need a Tuesday.\n\nMotivation is weather — it visits when it likes. Identity is climate: "I am someone who shows up" is not a mood, it is a place you live from.\n\nEvery class is a vote for the person you are becoming (James Clear). Ten minutes counts — anchor it to a moment you already have, and mark it with something warm (BJ Fogg). Between the alarm and the mat there is a space, and in that space is your freedom to choose (Viktor Frankl). Choosing, again and again, quietly becomes who you are.\n\nThe 21-Day New Year Challenge begins with one class. No 'new you' — just a Tuesday. The rest assembles itself.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=someone-who-shows-up`,
   hashtags: ['AdinathYoga', 'PanathurRoad', 'BengaluruYoga', 'AtomicHabits', 'TinyHabits', 'MorningRoutine', 'ShowUpForYourself', '21DayChallenge'],
 };
 

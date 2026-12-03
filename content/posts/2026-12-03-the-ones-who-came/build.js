@@ -36,7 +36,7 @@ const slides = withProgress([
     ${kicker('THE FIRST CLASS IS NEVER GLAMOROUS')}
     ${quiet(`
       ${focal('Stiff. Sleepy.<br/>Unsure where to stand.', 76)}
-      ${lead('That is how every journey here begins — not with grace, but with an ordinary day when someone decided to walk in anyway.', 38)}
+      ${lead('That is how every first day here begins — not with grace, but with an ordinary morning when someone decided to walk in anyway.', 38)}
     `, 120)}
     ${footer('The beginning asks for nothing but arrival.')}
   `),
@@ -71,7 +71,7 @@ const slides = withProgress([
 ]);
 
 const caption = {
-  caption: `Someone on your street was once where you are.\n\nBefore the mat, before the 6am, before the quiet — there was a first class. Stiff, sleepy, unsure where to stand. That is how every journey here begins.\n\nWhat changes people is rarely motivation. It is company — a familiar face at the door, a spot saved beside someone, one class becoming a rhythm. Our members came to this road as strangers too; their words sit on our Google page, in their own hand. Ask them after class. They remember their first day, and they will remember yours.\n\nA trial class, or the 21-Day New Year Challenge. Come as you are — that is how everyone here started.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=the-ones-who-came`,
+  caption: `Someone on your street was once where you are.\n\nBefore the mat, before the 6am, before the quiet — there was a first class. Stiff, sleepy, unsure where to stand. That is how every first day here begins.\n\nWhat changes people is rarely motivation. It is company — a familiar face at the door, a spot saved beside someone, one class becoming a rhythm. Our members came to this road as strangers too; their words sit on our Google page, in their own hand. Ask them after class. They remember their first day, and they will remember yours.\n\nA trial class, or the 21-Day New Year Challenge. Come as you are — that is how everyone here started.\n\nhttps://adinath.mydomainbook.com/join?utm_source=instagram&utm_medium=carousel&utm_campaign=new-year-2027&utm_content=the-ones-who-came`,
   hashtags: ['AdinathYoga', 'PanathurRoad', 'BengaluruYoga', 'YogaCommunity', 'RealPeopleRealStories', 'BeginnersYoga', '21DayChallenge'],
 };
 

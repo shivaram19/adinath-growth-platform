@@ -60,9 +60,11 @@
     "I6-brand": "Cream/rust/teal/saffron palette, Playfair Display + Inter only, 'Panathur Road, Bengaluru' footer.",
     "I7-attribution": "Every post carries the utm_campaign=new-year-2027 link so the attribution loop can measure it.",
     "I8-voice": "The sitting-beside voice (docs/voice.md): one person, invitations not commands, no exclamation marks, no urgency theater, feeling before fix, the reader is never broken, silence as design.",
-    "I9-one-root": "Words are facts; interpretations branch from one root (docs/voice.md §root rule). Every post declares rootFact {text, type: fact|belief, source} in meta.json; every line must trace to it."
+    "I9-one-root": "Words are facts; interpretations branch from one root (docs/voice.md §root rule). Every post declares rootFact {text, type: fact|belief, source} in meta.json; every line must trace to it.",
+    "I10-their-words": "Copy uses the vocabulary the audience already carries (docs/audience-vocabulary.md); studio-speak (bannedVocabulary) never appears in captions or hooks. The root fact decides what we say; the lexicon decides which words say it."
   },
   "bannedClaims": ["miracle", "guaranteed", "cure", "instantly", "detox your", "no effort"],
+  "bannedVocabulary": ["journey", "wellness", "transform", "holistic", "mindful", "self-care", "elevate", "unlock", "empower", "rejuvenate", "bliss", "zen", "vibes", "best self"],
   "bannedTone": ["!", "hurry", "last chance", "don't miss", "act now", "limited seats", "limited time", "offer ends soon"],
   "rotationNote": "One strategy per post, cycling R1→R6 in array order. Post 1 (2026-12-01, 4-7-8 breathing) opened with R1-science-breathwork. validate-rotation.js enforces I5 and I7 mechanically; I1–I4 and I6 are editorial checks run against this contract before any post ships."
 }
