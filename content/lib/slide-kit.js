@@ -69,12 +69,11 @@ const wrapPhoto = (photoFile, opts, inner) => {
 const wrapCardPhoto = (photoFile, inner) => `
 <div style="width:100%;height:100%;position:relative;${B};overflow:hidden">
   <img data-oc-photo="1" data-oc-blur="14" src="${photoDataUri(photoFile)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>
-  <div style="position:absolute;inset:0;background:rgba(255,251,245,0.45)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(255,251,245,0.35) 0%, rgba(255,251,245,0.5) 100%)"></div>
   <div style="position:relative;width:100%;height:100%;padding:44px;box-sizing:border-box">
-    <div style="width:100%;height:100%;box-sizing:border-box;background:rgba(255,251,245,0.9);
-         border:1px solid rgba(255,255,255,0.65);border-radius:40px;
-         box-shadow:0 24px 60px rgba(124,45,18,0.18);padding:56px;
-         display:flex;flex-direction:column;overflow:hidden">${inner}</div>
+    <div style="width:100%;height:100%;box-sizing:border-box;background:rgba(255,251,245,0.84);
+         border-radius:44px;box-shadow:0 30px 80px rgba(124,45,18,0.14), inset 0 1px 0 rgba(255,255,255,0.7);
+         padding:56px;display:flex;flex-direction:column;overflow:hidden">${inner}</div>
   </div>
 </div>`;
 
@@ -125,32 +124,39 @@ const arrowRow = (html, size = 38) => `
   <span style="color:${C.saffron};${H};font-size:${size + 8}px">→</span>&nbsp; ${html}
 </div>`;
 
-// Progress dots — the attention-span contract made visible. A reader who
-// knows how many slides remain swipes further (goal-gradient effect: Hull
-// 1932; progress indicators in steppers — see docs/instagram-attention.md).
-// Colors stay on the light side: deepSaffron active dot on a translucent
-// cream pill, readable over both photo scrims and glass cards.
-const progressPill = (i, n) => `
-<div style="position:absolute;top:52px;right:60px;z-index:10;display:flex;align-items:center;gap:12px;
-     background:rgba(255,251,245,0.72);border:1px solid rgba(255,255,255,0.6);border-radius:999px;
-     padding:14px 22px;box-shadow:0 6px 20px rgba(124,45,18,0.10)">
+// Progress dots — the attention-span contract made visible (goal-gradient:
+// Hull 1932; Kivetz et al. 2006). No chrome of its own: the dots join the
+// kicker line as one header row — orientation on the left, position on the
+// right, same baseline — so wayfinding blends into the slide's rhythm
+// instead of floating above it. Light colors only.
+const progressDots = (i, n) => `
+<div style="display:flex;align-items:center;gap:10px;flex:none">
   ${Array.from({ length: n }, (_, k) =>
     k + 1 === i
-      ? `<div style="width:34px;height:14px;border-radius:999px;background:${C.deepSaffron}"></div>`
-      : `<div style="width:14px;height:14px;border-radius:50%;background:rgba(124,45,18,0.22)"></div>`
+      ? `<div style="width:30px;height:12px;border-radius:999px;background:${C.deepSaffron}"></div>`
+      : `<div style="width:12px;height:12px;border-radius:50%;background:rgba(124,45,18,0.25)"></div>`
   ).join('')}
 </div>`;
 
 // Stamp every slide of a carousel with its position. Applied once to the
 // slides array in each post's build.js: withProgress([...]).
+// The kicker div (letter-spacing:4px) is wrapped with the dots into a single
+// header flex row; slides without a kicker get an absolute fallback.
 const withProgress = (slides) =>
-  slides.map((html, i) =>
-    html.replace(/(<div style="width:100%;height:100%;position:relative[^>]*>)/,
-      `$1${progressPill(i + 1, slides.length)}`));
+  slides.map((html, i) => {
+    const dots = progressDots(i + 1, slides.length);
+    const kickerRe = /(<div style="[^"]*letter-spacing:4px[^"]*">[\s\S]*?<\/div>)/;
+    if (kickerRe.test(html)) {
+      return html.replace(kickerRe,
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:24px">$1${dots}</div>`);
+    }
+    return html.replace(/(<div style="width:100%;height:100%;position:relative[^>]*>)/,
+      `$1<div style="position:absolute;top:76px;right:96px;z-index:10">${dots}</div>`);
+  });
 
 // The single action. One per carousel, always slide 5.
 const ctaButton = (t) => `
 <div style="margin-top:48px;display:inline-block;background:${C.rust};color:${C.cream};
      font-size:34px;padding:26px 44px;border-radius:999px">${t}</div>`;
 
-module.exports = { C, H, B, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton, progressPill, withProgress };
+module.exports = { C, H, B, wrap, wrapPhoto, wrapCardPhoto, kicker, footer, focal, lead, callout, breathRings, stepRow, arrowRow, ctaButton, progressDots, withProgress };
