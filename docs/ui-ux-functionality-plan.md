@@ -1,0 +1,402 @@
+# UI/UX Functionality Plan — Domain-Driven, Research-Backed
+
+Date: 2026-12-08 · Status: planning baseline for construction
+Builds on: `docs/superpowers/specs/2026-12-08-operator-studio-design.md` (approved),
+`docs/research-backed-fundamentals.md`, `docs/first-principles.md`
+
+This document is the convergence point the user asked for: every UI/UX functionality the
+Operator Studio needs, **placed inside a domain model** (DDD) and **backed by named
+research** (the "impact backed" rule — no functionality ships without its research basis
+and its verification). Construction follows the spec's five phases; this plan says what
+each screen, control, and flow is *for*, in domain language, with the human-behavior
+evidence behind it.
+
+---
+
+## 1. Domain model — the Ubiquitous Language
+
+DDD rule: one language, shared by the code, the UI copy, and the marketing docs. If the UI
+says "template" but the strategy docs say "rotation strategy," the operator is translating
+in their head — that translation cost is a UX defect (Nielsen #2, match with the real world;
+Nielsen #6, recognition over recall).
+
+### Bounded contexts
+
+| Context | Owns | Lives in (code) |
+|---|---|---|
+| **Studio Canvas** | Carousel, Slide, BrandKit, StylePreset | `src/components/editor/*`, `data/brand.json`, `data/style-presets.json` |
+| **Plugin Gallery** | Plugin, Capability, Manifest | `plugins/`, `src/lib/plugins.ts`, `src/components/plugins/` |
+| **Conversation** | ChatSession, SystemPrompt assembly | `src/components/editor/chat/`, `src/lib/chat-system-prompt.ts`, `src/app/api/chat/` |
+| **Knowledge Shelf** | KnowledgeIndex, Source, Chunk | `src/lib/knowledge.ts` (Phase 2), `docs/`, `content/` |
+| **Approval Gateway** | StagedAction, GatewayState, Note | `data/staged-actions.json`, `data/gateway-log.jsonl` (Phase 3) |
+| **Prompt Lab** | PromptVersion, EvalScenario, EvalReport | `data/prompts/`, `data/eval-reports/` (Phase 4) |
+| **Observation Deck** | Trace, DoctorReport | `data/traces/`, `scripts/verify-*.mjs` (Phase 5) |
+
+### Ubiquitous language (term → one meaning, everywhere)
+
+| Term | Meaning | Domain source |
+|---|---|---|
+| **Carousel / Slide** | The publishable artifact and its pages | existing open-carrusel model |
+| **Rotation strategy (R1–R6)** | A recurring content theme; the spacing-effect mechanism for audience memory (Ebbinghaus 1885; Cepeda et al. 2006) | `docs/content-rotation.md` |
+| **Segment dialect** | The vocabulary register for one audience persona | `docs/segment-dialects.md`, `docs/audience-personas.md` |
+| **V9 voice** | The banned/approved word register (banned: "mindful", etc.) | `docs/audience-vocabulary.md` |
+| **Distinctive asset** | A brand cue that must survive every slide (color, layout code, voice) — fame × uniqueness per Romaniuk's Distinctive Asset Grid | `docs/design-perception.md` |
+| **Category entry point (CEP)** | An owned demand entry (class, retreat, corporate wellness) a post must link to | Romaniuk, Ehrenberg-Bass |
+| **Plugin** | A manifest-declared extension with an allowlisted capability (Figma pattern) | Phase 1 build |
+| **Staged / Approved** | Gateway states: `draft → staged → approved → exported` | spec §3 |
+| **Trace** | One recorded chat run: `{ts, promptVersion, plugins[], slideActions, durationMs}` | spec §4 |
+| **Doctor** | The full verification suite; the only authority on "does it work" | repo convention |
+
+---
+
+## 2. Functionality inventory — per context, per behavior
+
+Format: **Functionality → domain object → research basis → UX principle → verification.**
+Status: ✅ built (Phase 1) · 🔨 planned (phase number).
+
+### 2.1 Studio Canvas — where the artifact is made
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| C1 | Live slide preview (brand-applied) | Slide × BrandKit | Sharp/Romaniuk: distinctive assets must be visible *in context* to be judged; PostNitro "templates redraw in your identity" pattern | Recognition over recall (Nielsen #6) — judge the real thing, not a description | ✅ exists; Playwright screenshot proof |
+| C2 | Slide filmstrip + reorder | Slide[] | — | Visibility of status (Nielsen #1) | ✅ exists |
+| C3 | One dominant element per slide | Slide layout | F-pattern scanning (Nielsen/Pernice eye-tracking): hierarchy *is* the message | Scan-friendly hierarchy | ✅ SlideRenderer; pre-posting checklist #2 |
+| C4 | Aspect-ratio selector with allowlist fallback | Slide | — | Error prevention (Nielsen #5) | ✅ Phase 1 hardening |
+| C5 | Safe-zone overlay | Slide | Instagram UI occlusion is a real-world constraint | Match with the real world (Nielsen #2) | ✅ exists |
+| C6 | Export button | Carousel | — | — | 🔨 Phase 3: gated by gateway state (research basis: verification beats trust, spec §3) |
+| C7 | Export confirmation naming "what happens next" (hand-off to content-scheduler n8n workflow) | Export event | Peak-end rule (Kahneman & Fredrickson 1993; Do, Rupert & Wolford 2003): the ending is what the operator remembers of the whole session | Designed ending | 🔨 Phase 3 |
+| C8 | Pre-posting checklist surface (identity, hierarchy, one choice, voice, ending, CEP) | Carousel checklist | The 6-point checklist in `research-backed-fundamentals.md` §7, each point traceable to Aaker/Keller, Sharp, Hick, V9 docs, Kahneman, Romaniuk | — | 🔨 Phase 3, rendered in gateway rail |
+
+### 2.2 Plugin Gallery — extensions the operator can see before trusting
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| P1 | Gallery cards with live brand preview *before* apply | Plugin (design kind) | Recognition over recall; PostNitro pattern — judging a preset applied to *your* brand beats reading a description | Nielsen #6 | ✅ built; Playwright-verified |
+| P2 | One enable toggle per card | Plugin | Hick's Law (Hick 1952): decision time ∝ log₂(n) — one toggle per card, one card per plugin | Single choice per decision | ✅ built; verify:plugins + Playwright |
+| P3 | Capability gating (marketing fragments vs design presets vs slash commands) | Capability allowlist | Figma "how we built it": narrow host API is the safety mechanism; OpenWOP RFC 0117: in-process third-party UI is a MUST NOT | Error prevention | ✅ built; error paths proven by reviewer |
+| P4 | Malformed plugin → skipped with visible warning, never crashes app | Plugin | — | Error recovery (Nielsen #9) | ✅ built; corrupt-JSON test in verify:plugins |
+| P5 | Deterministic merge order (sorted by plugin id) | Plugin[] | — | Predictability = trust in automation | ✅ built; two-loads-identical check |
+| P6 | Preset apply → merged with live brand, activated in session | StylePreset | Von Restorff (1933)/Romaniuk: new packs must be checked against existing distinctive assets so distinctiveness doesn't erode by accident | — | ✅ apply route proven; 🔨 Phase 2: `stylePresetId` sender in ChatPanel (tracked open item) |
+
+### 2.3 Conversation — the chat that drafts the artifact
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| T1 | Chat panel driving carousel creation | ChatSession → Slide[] | Brown et al. 2020 (GPT-3): the prompt *is* the conditioning context — steering is prompt engineering, not weight updates | — | ✅ exists |
+| T2 | Plugin fragments injected into system prompt (enabled marketing packs) | SystemPrompt | Same basis as T1; the behavioral smoke test asserts the model *names an R-strategy* — a behavior check, not string match | — | ✅ injection proven via fake CLI; 🔴 model-level smoke blocked on Claude CLI auth (tracked open item) |
+| T3 | `buildSystemPrompt()` — pure assembly: base + active prompt version + enabled fragments + knowledge chunks | SystemPrompt | Google Cloud guidance: prompt first, tune only when evals plateau; Wei et al. 2022 CoT for structured reasoning | — | 🔨 Phase 2; verified by determinism + content tests |
+| T4 | Segment-aware retrieval: dialect for the selected segment, voice rules always on | ChatSession × KnowledgeIndex | Lewis et al. 2020 (RAG): retrieved grounding yields "more specific, diverse and factual" output; Earley: retrieval runs on governed metadata, not vibes | — | 🔨 Phase 2; verified by verify:knowledge + content assertions |
+| T5 | Stateless-chat limitation surfaced (rotation adjacency not enforceable) | ChatSession | Brutal fact, spec-tracked | Visibility of system status (Nielsen #1) | 🔨 Phase 2; documented limitation |
+
+### 2.4 Knowledge Shelf — the governed store the model reads from
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| K1 | Index builder over `docs/*.md` + selected `content/` → `data/knowledge-index.json` `{path, title, headings[], tags[], mtime}` | KnowledgeIndex | Van Rijsbergen 1979: retrieval runs on *description* (metadata), not location; Earley: governed taxonomy is a prerequisite, build retrieval before AI | — | 🔨 Phase 2; verify:knowledge fails loudly on stale/missing sources |
+| K2 | Lifecycle states + tags on every asset (segment, rotation, deprecated) | Source | Earley: retrieval cannot exclude what was never marked deprecated | — | 🔨 Phase 2; taxonomy check in verify:knowledge |
+| K3 | Deterministic tag-match chunk selection (no embeddings, no services — "API key is our only investment") | Chunk | Lewis et al. 2020 pattern with a retriever simple enough to verify by reading it | — | 🔨 Phase 2 |
+| K4 | Knowledge context rail in editor right rail | Source[] | Nielsen #6: show the operator *which* shelf the model read from — inspectability is the anti-hallucination feature | Visibility of status | 🔨 Phase 2 |
+
+### 2.5 Approval Gateway — staged actions as a state machine
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| G1 | States `draft → staged → approved → exported`, enforced server-side (export API refuses non-approved, HTTP 409 naming the required state) | StagedAction | Ziflow/Planable pattern: approval conversation lives on the artifact; enforcement server-side because UI hiding is not a control | Error prevention | 🔨 Phase 3; verify:gateway replays every transition |
+| G2 | One primary action per state | GatewayState | Hick's Law: one obvious next action per state | Single-CTA | 🔨 Phase 3 |
+| G3 | Status chip always visible in editor top bar | GatewayState | Nielsen #1: visibility of system status is the first heuristic for a reason | — | 🔨 Phase 3 |
+| G4 | Notes attached to individual slides | Note | Ziflow/Planable: feedback on the artifact beats feedback in a chat thread | Match with real world | 🔨 Phase 3 |
+| G5 | Append-only `gateway-log.jsonl` `{ts, carouselId, slideId?, from, to, actor, note?}` | GatewayEvent | Versioned feedback loops (first-principles #8): a regression must be a fact you can point at | — | 🔨 Phase 3; log-integrity check in verify:gateway |
+
+### 2.6 Prompt Lab — versioning and tuning, gated by evals
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| L1 | Version store `data/prompts/<name>.json` with `production`/`staging` labels | PromptVersion | Langfuse line of LLM-ops: prompts are versioned artifacts; Google Cloud: promote only when evals pass | — | 🔨 Phase 4 |
+| L2 | Fixed eval scenario set run against staging | EvalScenario | Wei et al. 2022 + evals-first tuning; first-principles #8: claims are only as good as the last measurement | — | 🔨 Phase 4; scored against brand checklist (distinctive asset present, V9 terms, single CTA, designed ending) |
+| L3 | Promotion script — staging → production only on full pass | PromptVersion | Same; brutal-facts clause | Error prevention | 🔨 Phase 4 |
+| L4 | Top bar shows active prompt version + last eval status | PromptVersion | Nielsen #1: the operator must know which "brain" is live | Visibility of status | 🔨 Phase 4 |
+
+### 2.7 Observation Deck — the instrumentation that keeps everything honest
+
+| # | Functionality | Domain object | Research basis | UX principle | Status / verification |
+|---|---|---|---|---|---|
+| O1 | Per-run traces appended to `data/traces/<YYYY-MM-DD>.jsonl` | Trace | Langfuse trace-storage pattern; first-principles #8 | — | 🔨 Phase 2 starts it (spec puts traces in Phase 2), dashboard in Phase 5 |
+| O2 | `npm run doctor` = all verify scripts; green gates every commit | DoctorReport | Impact-backed rule itself: verification before completion, every time | — | ✅ verify:plugins live; 🔨 grows per phase |
+| O3 | Eval-status dashboard in UI | EvalReport + Trace[] | Same loop; Ebbinghaus angle: each eval cycle is spaced repetition *for the system* | — | 🔨 Phase 5 |
+
+---
+
+## 3. Cross-cutting UX laws → where each is enforced
+
+| Law / finding (source) | Enforcement point |
+|---|---|
+| F-pattern scanning (Nielsen/Pernice) | Studio Canvas hierarchy (C3); every gallery card front-loads name + preview |
+| Hick's Law (Hick 1952) | One toggle per plugin (P2); one primary action per gateway state (G2) |
+| Peak-end rule (Kahneman 1993; Do et al. 2003) | Export confirmation naming next step (C7); designed ending = checklist item #5 |
+| Nielsen #1 status visibility | Gateway chip (G3), prompt version (L4), trace context (O1) |
+| Nielsen #6 recognition over recall | Brand preview before apply (P1); knowledge rail shows sources (K4) |
+| Nielsen #5/#9 error prevention & recovery | Capability gating (P3); malformed-plugin warning (P4); 409 on unapproved export (G1) |
+| Von Restorff (1933) / Romaniuk grid | Distinctiveness check before accepting new design packs (P6) |
+| Spacing effect (Ebbinghaus 1885; Cepeda 2006) | Rotation strategies as domain objects; stateless-chat limitation documented (T5) |
+
+## 4. Construction sequence (mirrors spec phasing)
+
+1. ✅ **Phase 1 — Plugin registry** (built, reviewed, merged, pushed: `27ea3cd..0fd7fdf` on `shivaram19/open-carrusel`)
+2. 🔨 **Phase 2 — Knowledge Shelf + Conversation assembly** (`knowledge.ts`, `buildSystemPrompt()`, traces start; plus tracked fixes: ChatPanel `stylePresetId` sender)
+3. 🔨 Phase 3 — Gateway (state machine, rail, export gating, log)
+4. 🔨 Phase 4 — Prompt Lab (versions, evals, promotion)
+5. 🔨 Phase 5 — Observation Deck (dashboard; iteration loop begins)
+
+Each phase = its verify script green before the next starts. Each functionality above carries its research basis and its verification — anything that can't name both gets cut, per the standing rule.
+
+## 5. Open items this plan inherits (from Phase 1 tracked list)
+
+- Behavioral smoke test for T2 — blocked on Claude CLI auth (`claude login` or `ANTHROPIC_API_KEY`)
+- P6's UI sender for applied presets (`stylePresetId`) → Phase 2
+- Deferred minors: apply-route preset dedup, toggle-failure feedback, loadError no-retry
+- Existing "E2E January 21-Day Challenge" carousel uses a V9-banned word — awaiting user decision
+- Deployment: none yet; file-based storage needs a serverful host (see prior discussion)
+
+---
+
+## 6. Granular component registry — each with its derived value
+
+Every component below ships with three things: **what it does**, **the value that can be
+derived from it** (the impact — behavioral, measured, or research-derived), and **the basis**
+(the researcher/principle that predicts the impact). This is the impact-backed rule applied
+at component granularity: a component that cannot state its derived value does not get built.
+
+Legend: ✅ exists · 🔨 planned (phase).
+
+### 6.1 Studio Canvas components
+
+**`CarouselPreview`** (`src/components/editor/CarouselPreview.tsx`) ✅
+Renders the current slide at real size with brand applied.
+*Value:* the operator judges the *actual artifact*, not a description — eliminates the
+apply-then-discover-mismatch loop. *Basis:* recognition over recall (Nielsen #6);
+Sharp/Romaniuk — distinctive assets can only be judged in context. *Verify:* Playwright
+screenshot (`.playwright-mcp/plugins-panel-final.png`).
+
+**`SlideFilmstrip`** ✅
+Thumbnails of all slides; click to select, drag to reorder.
+*Value:* constant visibility of the whole artifact — no hidden slide goes unreviewed before
+posting. *Basis:* Nielsen #1, visibility of system status. *Verify:* manual e2e; reorder
+persists.
+
+**`SlideRenderer`** ✅
+The per-slide layout contract (one dominant element, brand styling).
+*Value:* every slide inherits hierarchy discipline automatically — the F-pattern anchor is
+structural, not dependent on operator taste each time. *Basis:* Nielsen/Pernice eye-tracking;
+checklist item #2 (hierarchy). *Verify:* export round-trip test (wrapSlideHtml contract).
+
+**`AspectRatioSelector`** ✅
+Feed-ratio picker with allowlist fallback.
+*Value:* wrong-ratio exports caught at selection time, not after design work. *Basis:*
+Nielsen #5, error prevention. *Verify:* Phase 1 hardening test (invalid ratio → fallback).
+
+**`SafeZoneOverlay`** ✅
+Shows Instagram UI occlusion zones over the preview.
+*Value:* CTA/text never placed where the platform chrome will cover it — removes a class of
+silent post damage. *Basis:* Nielsen #2, match with the real world. *Verify:* visual overlay
+present in preview.
+
+**`CaptionPanel`** ✅
+Caption/hashtag editing per carousel.
+*Value:* caption (the searchable, CEP-carrying text) gets dedicated attention, not an
+afterthought. *Basis:* Romaniuk — CEPs live in text as much as in visuals. *Verify:* persists
+with carousel.
+
+**`ExportButton`** ✅ → gated 🔨 (Phase 3)
+*Added value at Phase 3:* refusal of non-approved carousels with HTTP 409 naming the required
+state. *Value:* the export is a *claim of approval*, enforced server-side — UI hiding is not
+a control. *Basis:* spec §3; verification-beats-trust (first-principles #8). *Verify:*
+verify:gateway replays every transition + 409 path.
+
+**`ExportConfirmation`** 🔨 (Phase 3) — *new*
+Names what happens next: hand-off to the content-scheduler n8n workflow.
+*Value:* the operator's last memory of each session is clarity, not uncertainty — the
+ending of the session is what they remember of the whole tool. *Basis:* peak-end rule
+(Kahneman & Fredrickson 1993; Do, Rupert & Wolford 2003). *Verify:* Playwright — confirmation
+names the next step.
+
+**`FullscreenPreview`** ✅
+Immersive review mode.
+*Value:* final QA at publish scale — text legibility and hierarchy bugs invisible at
+thumbnail size get caught. *Basis:* Von Restorff — the review pass is where the one-off
+error is most visible. *Verify:* manual e2e.
+
+**`PrePostingChecklist`** 🔨 (Phase 3) — *new*
+Renders the 6-point checklist (identity, hierarchy, one choice, voice, ending, CEP) against
+the current carousel.
+*Value:* every post passes the same research-derived gate, not operator memory. *Basis:*
+Aaker/Keller (identity), F-pattern (hierarchy), Hick (one choice), V9 docs (voice),
+peak-end (ending), Romaniuk (CEP). *Verify:* checklist state computed from carousel data;
+verify:gateway asserts approved ⇒ checklist complete.
+
+### 6.2 Plugin Gallery components
+
+**`PluginsPanel`** (`src/components/plugins/PluginsPanel.tsx`) ✅
+Left-rail gallery: cards, live preview, enable toggle, apply flow, load-error state.
+*Value:* one screen to discover, preview, enable, and apply every extension — no config
+files, no restarts. *Basis:* Hick's Law kept at log₂(1) per decision; Nielsen #9 recovery
+via load-error state. *Verify:* Playwright toggle/apply/preview proof; verify:plugins.
+
+**`PluginCard`** (inside PluginsPanel) ✅
+One card per plugin: name, kind badge, capability badges, preview iframe.
+*Value:* scanning a gallery beats reading manifests — capability is visible, not remembered.
+*Basis:* F-pattern scanning; Nielsen #6. *Verify:* renders for both sample packs.
+
+**`PluginPreview`** (iframe, inside PluginsPanel) ✅
+Renders a design pack against the *live* brand kit before apply.
+*Value:* the apply decision is made on the rendered truth — eliminates apply-then-revert.
+*Basis:* PostNitro "templates redraw in your identity" pattern; recognition over recall.
+*Verify:* reviewer proved preset merges with live brand.
+
+**`PluginToggle`** ✅
+Single enable/disable switch per plugin.
+*Value:* enabling a marketing pack is a one-bit decision with immediate system-prompt effect.
+*Basis:* Hick 1952 — T ≈ b·log₂(n+1); at n=1 the cost is minimal. *Verify:* state persists
+via `data/plugins-state.json`; corrupt-state test in verifier.
+
+**`DistinctivenessGuard`** 🔨 (Phase 2) — *new, lib-level + UI badge*
+Compares a design pack's palette/type against existing distinctive assets before/during
+apply; warns on erosion.
+*Value:* brand distinctiveness — the asset that compounds (System1/IPA: inconsistency
+measured at £3.5bn across studied brands) — is protected *at the point of change*, not in a
+quarterly audit. *Basis:* Von Restorff (1933); Romaniuk Distinctive Asset Grid; System1/IPA.
+*Verify:* verify script with fixture packs (unique vs colliding palettes).
+
+### 6.3 Conversation components
+
+**`ChatPanel`** (`src/components/chat/ChatPanel.tsx`) ✅
+The chat surface: messages, session, send.
+*Value:* the whole drafting interaction is one surface — the operator thinks in outcomes
+("a carousel about the 4-7-8 cycle"), not in slide mechanics. *Basis:* match with the real
+world (Nielsen #2). *Verify:* full chat flow in manual e2e.
+
+**`ChatInput`** ✅
+Message box with send.
+*Value:* zero-friction entry — typing is the fastest path from intent to artifact.
+*Basis:* —. *Verify:* message reaches `/api/chat`.
+
+**`ChatMessage`** ✅
+Renders turns, incl. slide actions.
+*Value:* the transcript is an audit trail of what the AI did — reviewable, replayable.
+*Basis:* versioned feedback loops (Langfuse line). *Verify:* actions render + apply.
+
+**`ReferenceImages`** ✅
+Attach reference images to a chat turn.
+*Value:* visual references ground generation in real assets (posture photos, venue shots) —
+retrieval through the eye. *Basis:* Lewis et al. 2020 (grounding improves specificity).
+*Verify:* upload + attach flow.
+
+**`StylePresetSender`** 🔨 (Phase 2) — *new*
+ChatPanel sends `stylePresetId` when a preset is active.
+*Value:* closes the tracked gap — an applied preset actually steers generation, not just
+preview. *Basis:* prompt *is* the conditioning context (Brown et al. 2020). *Verify:* chat
+API receives and applies preset id (behavioral test).
+
+**`KnowledgeContextRail`** 🔨 (Phase 2) — *new, right rail
+Shows which knowledge chunks were retrieved for the current run (source path, title).
+*Value:* inspectability is the anti-hallucination feature — the operator *sees the shelf the
+model read from* and can fix a wrong retrieval at the source. *Basis:* Lewis et al. 2020
+(retrieval is inspectable by design); Earley (governed taxonomy). *Verify:* rail lists
+exactly the chunks in the assembled prompt (content assertion).
+
+### 6.4 Knowledge Shelf components (Phase 2 — libs + minimal UI)
+
+**`buildKnowledgeIndex()`** (`src/lib/knowledge.ts`) 🔨
+Indexes `docs/*.md`, `content/` → `{path, title, headings[], tags[], mtime}`.
+*Value:* findability becomes a property of description, not memory of location — new docs
+are retrievable the day they're written. *Basis:* van Rijsbergen 1979; Earley pre-RAG
+checklist. *Verify:* verify:knowledge — every indexed source exists, no stale mtimes.
+
+**`selectKnowledgeChunks()`** 🔨
+Deterministic tag-match selection (segment dialect always; rotation rules by context; voice
+rules always).
+*Value:* retrieval a human can audit by reading the code — no embedding black box, no paid
+service. *Basis:* Lewis et al. 2020 pattern; hard constraint (API key only). *Verify:*
+fixture queries → expected chunk sets.
+
+**`buildSystemPrompt()`** (refactor of `src/lib/chat-system-prompt.ts`) 🔨
+Pure assembly: base + active prompt version + enabled plugin fragments + selected chunks.
+*Value:* the entire conditioning context is one inspectable function — debugging a bad
+output means reading one file, not spelunking the request path. *Basis:* Brown et al. 2020
+(the prompt is the lever); Google Cloud (prompt first). *Verify:* pure-function tests —
+same inputs → byte-identical prompt.
+
+**`TraceWriter`** 🔨
+Appends `{ts, promptVersion, plugins[], slideActions, durationMs}` per run.
+*Value:* every output becomes attributable to its exact inputs — regressions become facts
+you can point at, and prompt tuning decisions are evidence-based. *Basis:* Langfuse
+trace-storage pattern; first-principles #8. *Verify:* trace file round-trip; doctor asserts
+schema.
+
+### 6.5 Approval Gateway components (Phase 3)
+
+**`GatewayStateChip`** 🔨 (top bar)
+Always-visible state badge per carousel: draft / staged / approved / exported.
+*Value:* the operator never has to ask "can I export this?" — the state is the answer.
+*Basis:* Nielsen #1. *Verify:* chip matches server state after every transition.
+
+**`StageActionButton`** 🔨
+The one primary action for the current state (stage → approve → export).
+*Value:* removes the "what do I do now?" question entirely — one button, always the right
+one. *Basis:* Hick's Law; single-CTA research. *Verify:* only current-state action rendered.
+
+**`SlideNotesThread`** 🔨 (right rail, per slide)
+Notes attached to individual slides, threaded with actor + timestamp.
+*Value:* feedback lives on the artifact it describes — no "which slide did they mean?"
+round-trips. *Basis:* Ziflow/Planable conversation-on-artifact pattern. *Verify:* notes
+persist + appear in gateway log.
+
+### 6.6 Prompt Lab components (Phase 4)
+
+**`PromptVersionBadge`** 🔨 (top bar)
+Active prompt version + staging/production label + last eval status.
+*Value:* the operator always knows which "brain" is live and whether it passed its last
+exam. *Basis:* Nielsen #1; Langfuse versioned-artifact pattern. *Verify:* badge matches
+`data/prompts/` on load.
+
+**`EvalReportView`** 🔨
+Latest eval results per scenario: pass/fail against the brand checklist.
+*Value:* tuning decisions stop being taste — "staging fails CTA check on scenario 3" is a
+fact, not a debate. *Basis:* Wei et al. 2022 (CoT/evals); first-principles #8. *Verify:*
+eval script output renders; promote blocked on any fail.
+
+**`PromotionFlow`** 🔨 (script-backed UI)
+Staging → production, gated on full eval pass.
+*Value:* production can never silently hold an unexamined prompt. *Basis:* Google Cloud
+prompt-vs-tune guidance. *Verify:* promote-prompt script refuses on fail.
+
+### 6.7 Observation Deck components (Phase 5)
+
+**`DoctorDashboard`** 🔨
+One screen: every verify script's last run (green/red), trace volume, eval trend.
+*Value:* the health of the whole system is scannable in seconds — the iteration loop is
+visible, so it actually happens. *Basis:* Ebbinghaus applied to systems — each short
+feedback cycle flattens the next decay curve (first-principles #8). *Verify:* dashboard
+values match script outputs (no separate truth).
+
+**`TraceInspector`** 🔨
+Filter traces by prompt version, plugin set, or date; replay a run's inputs.
+*Value:* root-cause analysis without guessing — "what changed before quality dropped?" has
+an answer. *Basis:* Langfuse trace-inspection pattern. *Verify:* replay reconstructs the
+exact assembled prompt.
+
+---
+
+### Value derivation rule (applies to every component above)
+
+A component's value must be derivable through one of three channels, named at build time:
+
+1. **Behavioral** — a named principle predicts the effect (Hick → faster decisions;
+   peak-end → better remembered sessions; Nielsen #1 → fewer state errors). Falsifiable:
+   violation of the principle would be visible in the UI.
+2. **Measured** — a number the system itself produces (traces per day, eval pass rate,
+   export-409 count → how often the gateway caught an unapproved export).
+3. **Prevented-loss** — a class of damage that can no longer occur (V9 word in copy →
+   checklist; wrong ratio → allowlist; unapproved export → 409; distinctiveness erosion →
+   guard). Counted when the guard fires.
+
+A component that names none of these three is scope creep and gets cut.
