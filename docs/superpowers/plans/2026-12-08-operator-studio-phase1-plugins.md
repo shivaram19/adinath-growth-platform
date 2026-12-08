@@ -24,8 +24,8 @@
 ### Task 1: Plugin manifest types + two sample plugins + verification script
 
 **Impact backing:**
-- *Basis:* Spec §1 (one format, two payloads; Figma manifest+allowlist pattern) and §6 (every layer gets a verification script). The marketing pack encodes R1–R7 + V9 directly from `docs/content-rotation.md` and `docs/voice.md` — the documented rotation system the content repo already runs.
-- *Proof:* `npm run verify:plugins` gates the commit. The script failing on any future malformed plugin is the impact: a bad pack can never silently degrade a session's system prompt.
+- *Basis:* Spec §1 (one format, two payloads; Figma manifest+allowlist pattern) and §6 (every layer gets a verification script). The marketing pack encodes R1–R6 + the I1–I7 coherence contract + V9 banned register directly from `docs/content-rotation.md` and `docs/audience-vocabulary.md` — the documented rotation system the content repo mechanically enforces (`content/validate-rotation.js`, check V9).
+- *Proof:* `npm run verify:plugins` gates the commit. The script failing on any future malformed plugin is the impact: a bad pack can never silently degrade a session's system prompt. Content accuracy is additionally gate-kept by the code reviewers against those source docs.
 
 **Files:**
 - Create: `open-carrusel/src/types/plugin.ts`
@@ -927,11 +927,19 @@ git commit -m "feat(carrusel): plugins gallery panel with brand preview, enable 
 ## Phase 1 Definition of Done
 
 - `npm run verify:plugins` green; `npx tsc --noEmit` clean; `npm run lint` clean.
-- Both sample plugins discovered; marketing pack fragments verifiably in the chat system prompt (R-strategy smoke answer).
+- Both sample plugins discovered; marketing pack fragments verifiably in the chat system prompt (injection proven end-to-end via argv capture, 2026-12-08 final review).
 - Design pack applies as a style preset merged with current brand.
 - UI: one toggle per plugin, preview for design packs, warnings surfaced as cards (never crashes).
 - Every deliverable in the traceability table names its basis and its proof — code without both is reverted.
 - Phases 2–5 (knowledge index, gateway, prompt versioning/evals, dashboard) get their own plans after this lands.
+
+## Phase 1 open items (tracked at final review, 2026-12-08)
+
+1. **Behavioral smoke pending auth** — Task 4's model-level proof (enabled pack steers the model to name an R-strategy) blocked on invalid Claude CLI OAuth token. Injection itself is proven; residual risk is model behavior only. Re-run after `claude login`.
+2. **No UI sender for `stylePresetId`** — the apply flow creates a usable preset, but `ChatPanel` never sends `stylePresetId`, so an applied preset can't be activated from the UI (API works). Candidate for Phase 2 (knowledge/prompt phase).
+3. **Deferred minors** — apply-route preset dedup/feedback, toggle-failure feedback, loadError card has no retry, disabled-plugin 404 message says "not found" instead of "not enabled".
+4. **Content-level note** — the sample marketing pack's rotation-adjacency rule ("adjacent carousels never repeat") can't be enforced by a stateless chat session; the gateway/knowledge phase should carry rotation state.
+5. **Pre-existing, not from this phase** — `src/components/editor/CarouselPreview.tsx:30` lint error (react-hooks/refs); `TemplateCard.tsx` unused-import warnings; `tsconfig.json` `exclude` lacks `.next` (tsc can fail after `next dev` until the artifact is cleared); uncommitted vendored patch `src/lib/export-slides.ts` (matches `patches/open-carrusel-export-reliability.diff`).
 
 ## Self-Review Notes (already applied)
 
