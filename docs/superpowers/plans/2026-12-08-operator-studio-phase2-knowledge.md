@@ -812,3 +812,19 @@ git commit -m "feat(carrusel): KnowledgeContextRail — operator sees the source
 - No segment-specific selection until a segment field exists in chat context.
 - `promptVersion` is the literal `"builtin-default"` until Phase 4 builds the version store.
 - `data/traces/` and `data/knowledge-index.json` are gitignored runtime state, like all of `data/`.
+
+---
+
+## Phase 2 outcome (2026-12-08) — COMPLETE
+
+**Commits** (`open-carrusel`, base `0fd7fdf` → HEAD `abaab83`, 10 commits, 14 files, +604/−9, zero dependency changes):
+`0d9bd7a` knowledge index + verify:knowledge · `4958175` build:knowledge producer + addition-staleness fix · `623c872` chunks into system prompt · `b687274` degrade-gracefully + fenced excerpts · `f8b4c66` traces + meta SSE · `2668287` detached trace write + verifier hardening · `1f612c8` stylePresetId sender · `e6af32f` activePresetId reset on carousel change (render-time pattern — vendored Next 16 bans setState-in-effect) · `0d6ef0e` KnowledgeContextRail · `abaab83` runMeta reset + parser hardening.
+
+**Verification evidence** (per-task two-stage reviews + final whole-implementation review, all green):
+- `verify:plugins` / `verify:knowledge` (6 checks) / `verify:traces` all pass; `tsc --noEmit` clean; eslint clean on all touched files.
+- Fake-CLI behavioral proofs: knowledge section in `--append-system-prompt` with all 5 always-on sources fenced; byte-identical argv across identical runs (determinism); meta event first in stream, `done` last; trace lines carry all 8 required fields with correct slide counts; graceful degradation proven (unwritable index → 200 SSE without knowledge section, never a 500); stylePresetId steers the prompt end-to-end; UI smoke — rail renders, expands, counts plugins.
+- Component statement contract: all 6 components present, no scope creep, exclusions held (no embeddings, `first-principles.md` not always-on, `superpowers/` not indexed).
+
+**Fixes that emerged from review (each research/plan-justified):** graceful-degradation try/catch (verification-beats-trust); excerpt fencing (prompt-structure integrity); `build:knowledge` producer (staleness/CI completeness); path-set addition detection (Earley: retrieval completeness); detached trace write (stream integrity); render-time state reset (framework constraint).
+
+**Open items carried to Phase 3+** (tracked in `docs/ui-ux-functionality-plan.md` §5): model-level behavioral smoke (blocked on Claude CLI auth — OpenAI key does not serve this path), per-segment selection, DistinctivenessGuard, apply-route dedup, deployment target.

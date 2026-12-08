@@ -76,7 +76,7 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 | P3 | Capability gating (marketing fragments vs design presets vs slash commands) | Capability allowlist | Figma "how we built it": narrow host API is the safety mechanism; OpenWOP RFC 0117: in-process third-party UI is a MUST NOT | Error prevention | ✅ built; error paths proven by reviewer |
 | P4 | Malformed plugin → skipped with visible warning, never crashes app | Plugin | — | Error recovery (Nielsen #9) | ✅ built; corrupt-JSON test in verify:plugins |
 | P5 | Deterministic merge order (sorted by plugin id) | Plugin[] | — | Predictability = trust in automation | ✅ built; two-loads-identical check |
-| P6 | Preset apply → merged with live brand, activated in session | StylePreset | Von Restorff (1933)/Romaniuk: new packs must be checked against existing distinctive assets so distinctiveness doesn't erode by accident | — | ✅ apply route proven; 🔨 Phase 2: `stylePresetId` sender in ChatPanel (tracked open item) |
+| P6 | Preset apply → merged with live brand, activated in session | StylePreset | Von Restorff (1933)/Romaniuk: new packs must be checked against existing distinctive assets so distinctiveness doesn't erode by accident | — | ✅ apply route proven; ✅ `stylePresetId` sender built (2026-12-08, `1f612c8`+`e6af32f`) — applied preset steers generation, verified end-to-end; distinctiveness guard itself still 🔨 (follow-up candidate) |
 
 ### 2.3 Conversation — the chat that drafts the artifact
 
@@ -84,18 +84,18 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 |---|---|---|---|---|---|
 | T1 | Chat panel driving carousel creation | ChatSession → Slide[] | Brown et al. 2020 (GPT-3): the prompt *is* the conditioning context — steering is prompt engineering, not weight updates | — | ✅ exists |
 | T2 | Plugin fragments injected into system prompt (enabled marketing packs) | SystemPrompt | Same basis as T1; the behavioral smoke test asserts the model *names an R-strategy* — a behavior check, not string match | — | ✅ injection proven via fake CLI; 🔴 model-level smoke blocked on Claude CLI auth (tracked open item) |
-| T3 | `buildSystemPrompt()` — pure assembly: base + active prompt version + enabled fragments + knowledge chunks | SystemPrompt | Google Cloud guidance: prompt first, tune only when evals plateau; Wei et al. 2022 CoT for structured reasoning | — | 🔨 Phase 2; verified by determinism + content tests |
-| T4 | Segment-aware retrieval: dialect for the selected segment, voice rules always on | ChatSession × KnowledgeIndex | Lewis et al. 2020 (RAG): retrieved grounding yields "more specific, diverse and factual" output; Earley: retrieval runs on governed metadata, not vibes | — | 🔨 Phase 2; verified by verify:knowledge + content assertions |
-| T5 | Stateless-chat limitation surfaced (rotation adjacency not enforceable) | ChatSession | Brutal fact, spec-tracked | Visibility of system status (Nielsen #1) | 🔨 Phase 2; documented limitation |
+| T3 | `buildSystemPrompt()` — pure assembly: base + active prompt version + enabled fragments + knowledge chunks | SystemPrompt | Google Cloud guidance: prompt first, tune only when evals plateau; Wei et al. 2022 CoT for structured reasoning | — | ✅ built (2026-12-08, `623c872`+`b687274`): 5th param, fenced excerpts; determinism proven byte-identical across runs via fake-CLI argv capture |
+| T4 | Segment-aware retrieval: dialect for the selected segment, voice rules always on | ChatSession × KnowledgeIndex | Lewis et al. 2020 (RAG): retrieved grounding yields "more specific, diverse and factual" output; Earley: retrieval runs on governed metadata, not vibes | — | ✅ partially built (2026-12-08): whole `segment-dialects.md` always-on + voice rules always on; per-segment selection deferred until a segment field exists in chat context (Phase 3+) |
+| T5 | Stateless-chat limitation surfaced (rotation adjacency not enforceable) | ChatSession | Brutal fact, spec-tracked | Visibility of system status (Nielsen #1) | ✅ documented limitation; runs recorded in traces so adjacency can be audited offline |
 
 ### 2.4 Knowledge Shelf — the governed store the model reads from
 
 | # | Functionality | Domain object | Research basis | UX principle | Status / verification |
 |---|---|---|---|---|---|
-| K1 | Index builder over `docs/*.md` + selected `content/` → `data/knowledge-index.json` `{path, title, headings[], tags[], mtime}` | KnowledgeIndex | Van Rijsbergen 1979: retrieval runs on *description* (metadata), not location; Earley: governed taxonomy is a prerequisite, build retrieval before AI | — | 🔨 Phase 2; verify:knowledge fails loudly on stale/missing sources |
-| K2 | Lifecycle states + tags on every asset (segment, rotation, deprecated) | Source | Earley: retrieval cannot exclude what was never marked deprecated | — | 🔨 Phase 2; taxonomy check in verify:knowledge |
-| K3 | Deterministic tag-match chunk selection (no embeddings, no services — "API key is our only investment") | Chunk | Lewis et al. 2020 pattern with a retriever simple enough to verify by reading it | — | 🔨 Phase 2 |
-| K4 | Knowledge context rail in editor right rail | Source[] | Nielsen #6: show the operator *which* shelf the model read from — inspectability is the anti-hallucination feature | Visibility of status | 🔨 Phase 2 |
+| K1 | Index builder over `docs/*.md` + `content/**` → `data/knowledge-index.json` `{path, title, headings[], tags[], mtime}` | KnowledgeIndex | Van Rijsbergen 1979: retrieval runs on *description* (metadata), not location; Earley: governed taxonomy is a prerequisite, build retrieval before AI | — | ✅ built (2026-12-08, `0d9bd7a`+`4958175`): 22 entries; `verify:knowledge` catches stale mtimes AND unindexed additions; `build:knowledge` produces index from clean checkout |
+| K2 | Lifecycle states + tags on every asset (segment, rotation, deprecated) | Source | Earley: retrieval cannot exclude what was never marked deprecated | — | ✅ baseline built (2026-12-08): slug + TAG_MAP tags on every entry, checked by verifier; lifecycle states on content assets remain a content/ hygiene task |
+| K3 | Deterministic tag-match chunk selection (no embeddings, no services — "API key is our only investment") | Chunk | Lewis et al. 2020 pattern with a retriever simple enough to verify by reading it | — | ✅ built (2026-12-08): `selectKnowledgeChunkPaths` — always-on list, path-sorted, auditable in one screen of code |
+| K4 | Knowledge context rail in editor right rail | Source[] | Nielsen #6: show the operator *which* shelf the model read from — inspectability is the anti-hallucination feature | Visibility of status | ✅ built as `KnowledgeContextRail` in chat panel (2026-12-08, `0d6ef0e`+`abaab83`); right-rail consolidation deferred to Phase 3 gateway rail |
 
 ### 2.5 Approval Gateway — staged actions as a state machine
 
@@ -120,7 +120,7 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 
 | # | Functionality | Domain object | Research basis | UX principle | Status / verification |
 |---|---|---|---|---|---|
-| O1 | Per-run traces appended to `data/traces/<YYYY-MM-DD>.jsonl` | Trace | Langfuse trace-storage pattern; first-principles #8 | — | 🔨 Phase 2 starts it (spec puts traces in Phase 2), dashboard in Phase 5 |
+| O1 | Per-run traces appended to `data/traces/<YYYY-MM-DD>.jsonl` | Trace | Langfuse trace-storage pattern; first-principles #8 | — | ✅ traces built (2026-12-08, `f8b4c66`+`2668287`): 8-field schema, write detached from SSE close, `verify:traces` green; dashboard remains Phase 5 |
 | O2 | `npm run doctor` = all verify scripts; green gates every commit | DoctorReport | Impact-backed rule itself: verification before completion, every time | — | ✅ verify:plugins live; 🔨 grows per phase |
 | O3 | Eval-status dashboard in UI | EvalReport + Trace[] | Same loop; Ebbinghaus angle: each eval cycle is spaced repetition *for the system* | — | 🔨 Phase 5 |
 
@@ -142,20 +142,25 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 ## 4. Construction sequence (mirrors spec phasing)
 
 1. ✅ **Phase 1 — Plugin registry** (built, reviewed, merged, pushed: `27ea3cd..0fd7fdf` on `shivaram19/open-carrusel`)
-2. 🔨 **Phase 2 — Knowledge Shelf + Conversation assembly** (`knowledge.ts`, `buildSystemPrompt()`, traces start; plus tracked fixes: ChatPanel `stylePresetId` sender)
+2. ✅ **Phase 2 — Knowledge Shelf + Conversation assembly** (built 2026-12-08: knowledge index + `verify:knowledge`, deterministic chunk retrieval into `buildSystemPrompt()`, traces + `verify:traces`, meta SSE event, `KnowledgeContextRail`, `stylePresetId` sender; 10 commits `0d9bd7a..abaab83`; final whole-implementation review: READY, zero Critical/Important issues)
 3. 🔨 Phase 3 — Gateway (state machine, rail, export gating, log)
 4. 🔨 Phase 4 — Prompt Lab (versions, evals, promotion)
 5. 🔨 Phase 5 — Observation Deck (dashboard; iteration loop begins)
 
 Each phase = its verify script green before the next starts. Each functionality above carries its research basis and its verification — anything that can't name both gets cut, per the standing rule.
 
-## 5. Open items this plan inherits (from Phase 1 tracked list)
+## 5. Open items this plan tracks
 
-- Behavioral smoke test for T2 — blocked on Claude CLI auth (`claude login` or `ANTHROPIC_API_KEY`)
-- P6's UI sender for applied presets (`stylePresetId`) → Phase 2
-- Deferred minors: apply-route preset dedup, toggle-failure feedback, loadError no-retry
-- Existing "E2E January 21-Day Challenge" carousel uses a V9-banned word — awaiting user decision
-- Deployment: none yet; file-based storage needs a serverful host (see prior discussion)
+**Still open:**
+- Model-level behavioral smoke test (T2: an enabled marketing pack steering a REAL model to name an R-strategy) — blocked on Claude CLI auth (`claude login` or `ANTHROPIC_API_KEY`). Injection itself is proven (fake-CLI argv); the model behavior is not yet observed. The OpenAI key added 2026-12-08 powers `ai-service` only — it does not unblock this path.
+- Per-segment dialect selection (T4) — deferred until a segment field exists in chat context (Phase 3 gateway work is the natural home).
+- `DistinctivenessGuard` (P6 follow-up) — design-pack-vs-assets collision check not yet built.
+- Deferred minors carried from Phase 1: apply-route preset dedup (now more visible — every apply appends a style-preset row), toggle-failure feedback, loadError no-retry.
+- Pre-existing, untouched: `page.tsx` unused `SafeZoneOverlay` import (eslint warning); `TemplateCard.tsx` unused-import warnings; `CarouselPreview.tsx` react-hooks/refs lint error; dirty `src/lib/export-slides.ts` (intentional vendored patch).
+- Existing "E2E January 21-Day Challenge" carousel uses a V9-banned word — awaiting user decision.
+- Deployment: none yet; file-based storage needs a serverful host.
+
+**Resolved in Phase 2 (2026-12-08):** `stylePresetId` sender (was a Phase 1 open item) · knowledge index + deterministic retrieval · traces + meta event · KnowledgeContextRail · rotation-adjacency auditability (via traces; enforcement still impossible in stateless chat — documented limitation).
 
 ---
 
