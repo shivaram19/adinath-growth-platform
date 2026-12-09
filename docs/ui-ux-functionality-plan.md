@@ -121,8 +121,8 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 | # | Functionality | Domain object | Research basis | UX principle | Status / verification |
 |---|---|---|---|---|---|
 | O1 | Per-run traces appended to `data/traces/<YYYY-MM-DD>.jsonl` | Trace | Langfuse trace-storage pattern; first-principles #8 | — | ✅ traces built (2026-12-08, `f8b4c66`+`2668287`): 8-field schema, write detached from SSE close, `verify:traces` green; dashboard remains Phase 5 |
-| O2 | `npm run doctor` = all verify scripts; green gates every commit | DoctorReport | Impact-backed rule itself: verification before completion, every time | — | ✅ verify:plugins live; 🔨 grows per phase |
-| O3 | Eval-status dashboard in UI | EvalReport + Trace[] | Same loop; Ebbinghaus angle: each eval cycle is spaced repetition *for the system* | — | 🔨 Phase 5 |
+| O2 | `npm run doctor` = all verify scripts; green gates every commit | DoctorReport | Impact-backed rule itself: verification before completion, every time | — | ✅ 7/7 doctors incl. `verify:observatory` (2026-12-09, `855d1e5`); POST /api/doctor runs them on demand, no separate truth |
+| O3 | Eval-status dashboard in UI | EvalReport + Trace[] | Same loop; Ebbinghaus angle: each eval cycle is spaced repetition *for the system* | — | ✅ built 2026-12-09 (`855d1e5`, `5775176`, `7130fa1`): `/observatory` — doctor runner, trace volume, last eval, TraceInspector + replay |
 
 ---
 
@@ -167,6 +167,8 @@ Each phase = its verify script green before the next starts. Each functionality 
 **New open items from Phase 3:** `alert()` for transition 409s is the only non-design-system UI feedback (functional, crude — replace with inline rail error when touching that code next) · `page.tsx` unused `SafeZoneOverlay` import (pre-existing warning) · `/tmp` at 99% on this machine — future browser/dev-server work needs `TMPDIR` under `/home`.
 
 **Resolved 2026-12-09 (OpenAI swap, commit `9b8c589`):** chat backend Claude CLI → OpenAI API (`ai-config`, `ai-tools`, `chat-session`) · real-time token streaming · session continuity via server-side store · `verify:chat` doctor (5th gate) · client sessionId/error parsing fix (was dropped in streaming loop) · `reorder_slides` drop-guard · `claude-path.ts` removed.
+
+**New open items from Phase 5 (2026-12-09):** replay-determinism doctor check prints ○ until a post-Phase-4 trace exists (all 19 current traces predate the version store) — activates automatically · POST /api/doctor has no in-flight guard (single-operator acceptable; double-click runs twice, last write wins) · verify:observatory count check false-reds on a corrupt jsonl line (fail-safe by design) · POST timeout SIGTERMs npm but not grandchildren (orphan window on hang — local-only impact).
 
 **New open items from Phase 4 (2026-12-09):** eval gate is single-run stochastic on gpt-4o-mini (2/10 full passes) — promotion refused 4×, v2 stays staged; multi-run pass-rate bar is the Phase 5 statistical fix · eval/promote scripts run outside the Next process (no cross-process lock on the store — single-operator acceptable) · `getPromptStatus` exposes full prompt content over /api/prompts (local app, fine; lock down if ever hosted) · v2-staging content lives only in the runtime store (data/ is gitignored) — re-creating it needs the eval-reports evidence + the edits listed in the plan outcome.
 
