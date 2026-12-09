@@ -83,7 +83,7 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 | # | Functionality | Domain object | Research basis | UX principle | Status / verification |
 |---|---|---|---|---|---|
 | T1 | Chat panel driving carousel creation | ChatSession → Slide[] | Brown et al. 2020 (GPT-3): the prompt *is* the conditioning context — steering is prompt engineering, not weight updates | — | ✅ exists |
-| T2 | Plugin fragments injected into system prompt (enabled marketing packs) | SystemPrompt | Same basis as T1; the behavioral smoke test asserts the model *names an R-strategy* — a behavior check, not string match | — | ✅ injection proven via fake CLI; 🔴 model-level smoke blocked on Claude CLI auth (tracked open item) |
+| T2 | Plugin fragments injected into system prompt (enabled marketing packs) | SystemPrompt | Same basis as T1; the behavioral smoke test asserts the model *names an R-strategy* — a behavior check, not string match | — | ✅ injection proven via fake-CLI argv; ✅ model path live since 2026-12-09 (`9b8c589`, gpt-4o-mini) — R-strategy naming itself moves to the Phase 4 eval harness |
 | T3 | `buildSystemPrompt()` — pure assembly: base + active prompt version + enabled fragments + knowledge chunks | SystemPrompt | Google Cloud guidance: prompt first, tune only when evals plateau; Wei et al. 2022 CoT for structured reasoning | — | ✅ built (2026-12-08, `623c872`+`b687274`): 5th param, fenced excerpts; determinism proven byte-identical across runs via fake-CLI argv capture |
 | T4 | Segment-aware retrieval: dialect for the selected segment, voice rules always on | ChatSession × KnowledgeIndex | Lewis et al. 2020 (RAG): retrieved grounding yields "more specific, diverse and factual" output; Earley: retrieval runs on governed metadata, not vibes | — | ✅ partially built (2026-12-08): whole `segment-dialects.md` always-on + voice rules always on; per-segment selection deferred until a segment field exists in chat context (Phase 3+) |
 | T5 | Stateless-chat limitation surfaced (rotation adjacency not enforceable) | ChatSession | Brutal fact, spec-tracked | Visibility of system status (Nielsen #1) | ✅ documented limitation; runs recorded in traces so adjacency can be audited offline |
@@ -152,7 +152,7 @@ Each phase = its verify script green before the next starts. Each functionality 
 ## 5. Open items this plan tracks
 
 **Still open:**
-- Model-level behavioral smoke test (T2: an enabled marketing pack steering a REAL model to name an R-strategy) — blocked on Claude CLI auth (`claude login` or `ANTHROPIC_API_KEY`). Injection itself is proven (fake-CLI argv); the model behavior is not yet observed. The OpenAI key added 2026-12-08 powers `ai-service` only — it does not unblock this path.
+- ~~Model-level behavioral smoke test~~ — **resolved 2026-12-09 by the OpenAI swap** (commit `9b8c589`): the chat path now runs gpt-4o-mini via the OpenAI API with a typed tool loop; verified live (slide created by tool calls, 48 streamed token deltas, multi-turn recall via `data/chats/` session store, error path observed on an upstream 520). R-strategy naming behavior remains unobserved — that belongs to Phase 4's eval harness, no longer blocked by auth.
 - Per-segment dialect selection (T4) — deferred until a segment field exists in chat context (Phase 3 gateway work is the natural home).
 - `DistinctivenessGuard` (P6 follow-up) — design-pack-vs-assets collision check not yet built.
 - Deferred minors carried from Phase 1: apply-route preset dedup (now more visible — every apply appends a style-preset row), toggle-failure feedback, loadError no-retry.
@@ -165,6 +165,10 @@ Each phase = its verify script green before the next starts. Each functionality 
 **Resolved in Phase 3 (2026-12-09):** approval state machine + enforced export · pre-posting checklist gate · gateway UI on the design-system layer · `build:knowledge` alias fix · turbopack root fix (nested-repo dev `[id]` routes 404 no more) · export-state race eliminated (`markExported` awaited before response).
 
 **New open items from Phase 3:** `alert()` for transition 409s is the only non-design-system UI feedback (functional, crude — replace with inline rail error when touching that code next) · `page.tsx` unused `SafeZoneOverlay` import (pre-existing warning) · `/tmp` at 99% on this machine — future browser/dev-server work needs `TMPDIR` under `/home`.
+
+**Resolved 2026-12-09 (OpenAI swap, commit `9b8c589`):** chat backend Claude CLI → OpenAI API (`ai-config`, `ai-tools`, `chat-session`) · real-time token streaming · session continuity via server-side store · `verify:chat` doctor (5th gate) · client sessionId/error parsing fix (was dropped in streaming loop) · `reorder_slides` drop-guard · `claude-path.ts` removed.
+
+**New open items from the OpenAI swap:** no vision (reference images are shown to the operator but not sent to the model) · streamed tool-call `id` is synthesized if OpenAI omits it (unverified against a real omission — structural check only) · concurrent same-session requests are serialized by an in-process mutex (safe for single-operator local use; a multi-process host would need a file lock) · session history (incl. tool results) never inspected by the operator — Phase 5 observation surface.
 
 ---
 
