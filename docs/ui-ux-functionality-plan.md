@@ -63,9 +63,9 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 | C3 | One dominant element per slide | Slide layout | F-pattern scanning (Nielsen/Pernice eye-tracking): hierarchy *is* the message | Scan-friendly hierarchy | ✅ SlideRenderer; pre-posting checklist #2 |
 | C4 | Aspect-ratio selector with allowlist fallback | Slide | — | Error prevention (Nielsen #5) | ✅ Phase 1 hardening |
 | C5 | Safe-zone overlay | Slide | Instagram UI occlusion is a real-world constraint | Match with the real world (Nielsen #2) | ✅ exists |
-| C6 | Export button | Carousel | — | — | 🔨 Phase 3: gated by gateway state (research basis: verification beats trust, spec §3) |
-| C7 | Export confirmation naming "what happens next" (hand-off to content-scheduler n8n workflow) | Export event | Peak-end rule (Kahneman & Fredrickson 1993; Do, Rupert & Wolford 2003): the ending is what the operator remembers of the whole session | Designed ending | 🔨 Phase 3 |
-| C8 | Pre-posting checklist surface (identity, hierarchy, one choice, voice, ending, CEP) | Carousel checklist | The 6-point checklist in `research-backed-fundamentals.md` §7, each point traceable to Aaker/Keller, Sharp, Hick, V9 docs, Kahneman, Romaniuk | — | 🔨 Phase 3, rendered in gateway rail |
+| C6 | Export button | Carousel | — | — | ✅ gated (2026-12-09, `4541bb5`): server-side 409 with `requiredState` until approved; re-export allowed for regeneration |
+| C7 | Export confirmation naming "what happens next" (hand-off to content-scheduler n8n workflow) | Export event | Peak-end rule (Kahneman & Fredrickson 1993; Do, Rupert & Wolford 2003): the ending is what the operator remembers of the whole session | Designed ending | ✅ built (2026-12-09, `0d080d7`): dismissible panel naming the scheduler hand-off; export errors surface in the same slot (`97a83bc`) |
+| C8 | Pre-posting checklist surface (identity, hierarchy, one choice, voice, ending, CEP) | Carousel checklist | The 6-point checklist in `research-backed-fundamentals.md` §7, each point traceable to Aaker/Keller, Sharp, Hick, V9 docs, Kahneman, Romaniuk | — | ✅ built as operator attestation (2026-12-09): all 6 required server-side before approve (409 otherwise); Radix APG-compliant checkboxes; honest scope — code enforces the attestation, it does not judge design |
 
 ### 2.2 Plugin Gallery — extensions the operator can see before trusting
 
@@ -101,11 +101,11 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 
 | # | Functionality | Domain object | Research basis | UX principle | Status / verification |
 |---|---|---|---|---|---|
-| G1 | States `draft → staged → approved → exported`, enforced server-side (export API refuses non-approved, HTTP 409 naming the required state) | StagedAction | Ziflow/Planable pattern: approval conversation lives on the artifact; enforcement server-side because UI hiding is not a control | Error prevention | 🔨 Phase 3; verify:gateway replays every transition |
-| G2 | One primary action per state | GatewayState | Hick's Law: one obvious next action per state | Single-CTA | 🔨 Phase 3 |
-| G3 | Status chip always visible in editor top bar | GatewayState | Nielsen #1: visibility of system status is the first heuristic for a reason | — | 🔨 Phase 3 |
-| G4 | Notes attached to individual slides | Note | Ziflow/Planable: feedback on the artifact beats feedback in a chat thread | Match with real world | 🔨 Phase 3 |
-| G5 | Append-only `gateway-log.jsonl` `{ts, carouselId, slideId?, from, to, actor, note?}` | GatewayEvent | Versioned feedback loops (first-principles #8): a regression must be a fact you can point at | — | 🔨 Phase 3; log-integrity check in verify:gateway |
+| G1 | States `draft → staged → approved → exported`, enforced server-side (export API refuses non-approved, HTTP 409 naming the required state) | StagedAction | Ziflow/Planable pattern: approval conversation lives on the artifact; enforcement server-side because UI hiding is not a control | Error prevention | ✅ built (2026-12-09, `4541bb5`): machine in `gateway-shared.ts` (client+server single source), 409 chain proven at every wrong step |
+| G2 | One primary action per state | GatewayState | Hick's Law: one obvious next action per state | Single-CTA | ✅ built (2026-12-09, `0d080d7`): rail renders exactly one primary action per state; revocation paths secondary |
+| G3 | Status chip always visible in editor top bar | GatewayState | Nielsen #1: visibility of system status is the first heuristic for a reason | — | ✅ built (2026-12-09): Badge with success/info variants in the design-system layer |
+| G4 | Notes attached to individual slides | Note | Ziflow/Planable: feedback on the artifact beats feedback in a chat thread | Match with real world | ✅ built (2026-12-09): per-slide + carousel-level notes, slide-validated (404 on bogus slide), newest-first thread |
+| G5 | Append-only `gateway-log.jsonl` `{ts, carouselId, slideId?, from, to, actor, note?}` | GatewayEvent | Versioned feedback loops (first-principles #8): a regression must be a fact you can point at | — | ✅ built (2026-12-09): every transition + note event logged; `verify:gateway` replays legality + coherence against gateway.json |
 
 ### 2.6 Prompt Lab — versioning and tuning, gated by evals
 
@@ -143,7 +143,7 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 
 1. ✅ **Phase 1 — Plugin registry** (built, reviewed, merged, pushed: `27ea3cd..0fd7fdf` on `shivaram19/open-carrusel`)
 2. ✅ **Phase 2 — Knowledge Shelf + Conversation assembly** (built 2026-12-08: knowledge index + `verify:knowledge`, deterministic chunk retrieval into `buildSystemPrompt()`, traces + `verify:traces`, meta SSE event, `KnowledgeContextRail`, `stylePresetId` sender; 10 commits `0d9bd7a..abaab83`; final whole-implementation review: READY, zero Critical/Important issues)
-3. 🔨 Phase 3 — Gateway (state machine, rail, export gating, log)
+3. ✅ **Phase 3 — Approval Gateway** (built 2026-12-09: state machine `draft→staged→approved→exported` in `gateway-shared.ts` [client+server single source], API routes, server-enforced export 409, `PrePostingChecklist` attestation gating approval, `GatewayStateChip` + `GatewayRail` + notes thread on the shadcn/ui design-system layer, append-only `gateway-log.jsonl` with `verify:gateway` replay; 4 commits `4541bb5..97a83bc`; final review: COMPLETE, zero Critical/Important; UI per user directive: existing Radix/shadcn-pattern component libraries, `@radix-ui/react-checkbox` the only new dep)
 4. 🔨 Phase 4 — Prompt Lab (versions, evals, promotion)
 5. 🔨 Phase 5 — Observation Deck (dashboard; iteration loop begins)
 
@@ -161,6 +161,10 @@ Each phase = its verify script green before the next starts. Each functionality 
 - Deployment: none yet; file-based storage needs a serverful host.
 
 **Resolved in Phase 2 (2026-12-08):** `stylePresetId` sender (was a Phase 1 open item) · knowledge index + deterministic retrieval · traces + meta event · KnowledgeContextRail · rotation-adjacency auditability (via traces; enforcement still impossible in stateless chat — documented limitation).
+
+**Resolved in Phase 3 (2026-12-09):** approval state machine + enforced export · pre-posting checklist gate · gateway UI on the design-system layer · `build:knowledge` alias fix · turbopack root fix (nested-repo dev `[id]` routes 404 no more) · export-state race eliminated (`markExported` awaited before response).
+
+**New open items from Phase 3:** `alert()` for transition 409s is the only non-design-system UI feedback (functional, crude — replace with inline rail error when touching that code next) · `page.tsx` unused `SafeZoneOverlay` import (pre-existing warning) · `/tmp` at 99% on this machine — future browser/dev-server work needs `TMPDIR` under `/home`.
 
 ---
 

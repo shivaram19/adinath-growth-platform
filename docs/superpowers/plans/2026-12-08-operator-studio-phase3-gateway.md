@@ -901,3 +901,22 @@ git commit -m "feat(carrusel): gateway UI — state chip, rail with checklist+no
 - Checklist = operator attestation stored server-side; approval refused without it.
 - `staged-actions.json` (PNG staging) surfaced read-only in the rail; gateway state in its own `gateway.json`.
 - Re-export of an exported carousel is allowed (file regeneration is legitimate); `markExported` no-ops when already exported.
+
+---
+
+## Phase 3 outcome (2026-12-09) — COMPLETE
+
+**Commits** (`open-carrusel`, base `abaab83` → HEAD `97a83bc`, 4 commits, zero stray files, one new dependency `@radix-ui/react-checkbox`):
+`4541bb5` state machine + API routes + enforced export gate · `ddf8215` build:knowledge alias resolution + turbopack root fix · `0d080d7` gateway UI on the design-system component layer · `97a83bc` awaited markExported + UI error surfacing + checklist value-compare sync.
+
+**Execution shape (user-directed Pareto):** Round A combined lib+API+gate (one implementer — fastest path to working UI); Round B built the UI on the project's existing shadcn/ui-pattern layer per directive (Radix primitives = WAI-ARIA APG accessibility; own-the-code reliability; Nielsen #4 consistency). Component statement stated before code; final review confirmed zero scope creep, all 8 statement rows delivering, exclusions held.
+
+**Verification evidence** (per-round two-stage reviews + final whole-implementation review, zero Critical/Important outstanding):
+- All four verify scripts green; `tsc --noEmit` clean; eslint clean (1 pre-existing warning).
+- Executed lifecycle chain: 409 at draft and staged (with `requiredState`), 409 at approve-without-checklist (the research-backed gate, server-side), 200 ZIP at approved, terminal exported, notes 201/404/400 paths, log replay legality + coherence, graceful degradation with gateway.json deleted.
+- UI e2e (21/21): chip, rail toggle, one-primary-action-per-state, Radix checklist gating Approve, note thread, export confirmation naming the scheduler hand-off, forced-409 error panel with server message.
+- Production `npm run build` completes; `build:knowledge` works from clean index; dev `[id]` routes respond (turbopack root pin).
+
+**Sound deviations from plan text:** `gateway-shared.ts` extraction (Turbopack can't bundle fs into client components; single machine source preserved via re-export) · `markExported` awaited rather than fire-and-forget (eliminates UI race; failure still can't eat the export) · confirmation panel persistent rather than 3s auto-dismiss (serves peak-end better).
+
+**Open items carried forward** (tracked in `docs/ui-ux-functionality-plan.md` §5): Phase 4 (prompt versioning + eval harness) is next · model-level behavioral smoke still blocked on Claude CLI auth · per-slide states · DistinctivenessGuard · apply-route dedup · `alert()` → inline rail error · `/tmp` full — use TMPDIR under /home for browser work.
