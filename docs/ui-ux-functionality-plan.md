@@ -111,10 +111,10 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 
 | # | Functionality | Domain object | Research basis | UX principle | Status / verification |
 |---|---|---|---|---|---|
-| L1 | Version store `data/prompts/<name>.json` with `production`/`staging` labels | PromptVersion | Langfuse line of LLM-ops: prompts are versioned artifacts; Google Cloud: promote only when evals pass | — | 🔨 Phase 4 |
-| L2 | Fixed eval scenario set run against staging | EvalScenario | Wei et al. 2022 + evals-first tuning; first-principles #8: claims are only as good as the last measurement | — | 🔨 Phase 4; scored against brand checklist (distinctive asset present, V9 terms, single CTA, designed ending) |
-| L3 | Promotion script — staging → production only on full pass | PromptVersion | Same; brutal-facts clause | Error prevention | 🔨 Phase 4 |
-| L4 | Top bar shows active prompt version + last eval status | PromptVersion | Nielsen #1: the operator must know which "brain" is live | Visibility of status | 🔨 Phase 4 |
+| L1 | Version store `data/prompts/<name>.json` with `production`/`staging` labels | PromptVersion | Langfuse line of LLM-ops: prompts are versioned artifacts; Google Cloud: promote only when evals pass | — | ✅ built 2026-12-09 (`402d9a3`, `415da82`, `ede9780`) |
+| L2 | Fixed eval scenario set run against staging | EvalScenario | Wei et al. 2022 + evals-first tuning; first-principles #8: claims are only as good as the last measurement | — | ✅ built 2026-12-09 (`402d9a3`, `415da82`, `ede9780`) |
+| L3 | Promotion script — staging → production only on full pass | PromptVersion | Same; brutal-facts clause | Error prevention | ✅ built 2026-12-09 (`402d9a3`, `415da82`, `ede9780`) |
+| L4 | Top bar shows active prompt version + last eval status | PromptVersion | Nielsen #1: the operator must know which "brain" is live | Visibility of status | ✅ built 2026-12-09 (`402d9a3`, `415da82`, `ede9780`) |
 
 ### 2.7 Observation Deck — the instrumentation that keeps everything honest
 
@@ -167,6 +167,8 @@ Each phase = its verify script green before the next starts. Each functionality 
 **New open items from Phase 3:** `alert()` for transition 409s is the only non-design-system UI feedback (functional, crude — replace with inline rail error when touching that code next) · `page.tsx` unused `SafeZoneOverlay` import (pre-existing warning) · `/tmp` at 99% on this machine — future browser/dev-server work needs `TMPDIR` under `/home`.
 
 **Resolved 2026-12-09 (OpenAI swap, commit `9b8c589`):** chat backend Claude CLI → OpenAI API (`ai-config`, `ai-tools`, `chat-session`) · real-time token streaming · session continuity via server-side store · `verify:chat` doctor (5th gate) · client sessionId/error parsing fix (was dropped in streaming loop) · `reorder_slides` drop-guard · `claude-path.ts` removed.
+
+**New open items from Phase 4 (2026-12-09):** eval gate is single-run stochastic on gpt-4o-mini (2/10 full passes) — promotion refused 4×, v2 stays staged; multi-run pass-rate bar is the Phase 5 statistical fix · eval/promote scripts run outside the Next process (no cross-process lock on the store — single-operator acceptable) · `getPromptStatus` exposes full prompt content over /api/prompts (local app, fine; lock down if ever hosted) · v2-staging content lives only in the runtime store (data/ is gitignored) — re-creating it needs the eval-reports evidence + the edits listed in the plan outcome.
 
 **New open items from the OpenAI swap:** no vision (reference images are shown to the operator but not sent to the model) · streamed tool-call `id` is synthesized if OpenAI omits it (unverified against a real omission — structural check only) · concurrent same-session requests are serialized by an in-process mutex (safe for single-operator local use; a multi-process host would need a file lock) · session history (incl. tool results) never inspected by the operator — Phase 5 observation surface.
 
