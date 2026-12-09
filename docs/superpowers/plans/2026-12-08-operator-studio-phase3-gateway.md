@@ -61,6 +61,56 @@
 
 ---
 
+## Round B component-library directive (user-directed, 2026-12-09)
+
+Round B builds the gateway UI on the project's existing shadcn/ui-pattern layer — NOT new hand-rolled markup. Basis: shadcn/ui (Radix primitives + Tailwind, copy-own-code) is the most widely adopted React component architecture in production use, Radix implements WAI-ARIA Authoring Practices Guide patterns (the W3C accessibility standard — the "reliability/authenticity" requirement), and the own-the-code model adds zero runtime supply-chain risk. Consistency with the existing `ui/` layer is Nielsen #4 (consistency and standards).
+
+Concrete rules for Round B:
+1. **Use what exists**: `Button` (all rail actions), `Badge` (state chip), `Input` (note text), `ConfirmDialog` where a confirm is genuinely needed.
+2. **Extend the system, don't bypass it**: `GatewayStateChip` is a `Badge` with two NEW cva variants added to `src/components/ui/badge.tsx` — `success` (approved) and `info` (exported) — using the same token idiom as existing variants. No one-off styled spans.
+3. **Add the canonical checkbox**: install `@radix-ui/react-checkbox` (free OSS, same family as the already-installed `react-dialog`) and add `src/components/ui/checkbox.tsx` in the repo's component idiom (house header comment, `cn()`, forwardRef), adapted from the shadcn/ui checkbox source. The checklist uses this — Radix checkbox brings APG-compliant keyboard/focus behavior the native input would need hand-wiring for.
+4. **Native `<select>` stays** for the note-target picker (internal tool, single small control; a Radix Select is heavier than the value it adds — Hick's law favors the simpler control here).
+
+Reference implementation for `src/components/ui/checkbox.tsx`:
+
+```tsx
+// Portions Copyright (c) 2026 Enrique Rocha (@soyenriquerocha) - see LICENSE for original authors
+// SPDX-License-Identifier: MIT
+"use client";
+
+import * as React from "react";
+import * as CheckboxPrimitive from "@radix-ui/react-checkbox";
+import { Check } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const Checkbox = React.forwardRef<
+  React.ElementRef<typeof CheckboxPrimitive.Root>,
+  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>
+>(({ className, ...props }, ref) => (
+  <CheckboxPrimitive.Root
+    ref={ref}
+    className={cn(
+      "peer h-4 w-4 shrink-0 rounded-sm border border-border bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground",
+      className
+    )}
+    {...props}
+  >
+    <CheckboxPrimitive.Indicator className="flex items-center justify-center text-current">
+      <Check className="h-3 w-3" />
+    </CheckboxPrimitive.Indicator>
+  </CheckboxPrimitive.Root>
+));
+Checkbox.displayName = CheckboxPrimitive.Root.displayName;
+
+export { Checkbox };
+```
+
+(Adjust focus-ring/border tokens to match `globals.css` if the exact token names differ — verify against the existing `input.tsx`/`button.tsx`.)
+
+In the GatewayRail checklist, replace the native `<input type="checkbox">` with the `Checkbox` component (controlled `checked`/`onCheckedChange`); keep everything else per the Task 3 spec. `GatewayStateChip` becomes a thin wrapper over `Badge` using the new variants.
+
+---
+
 ### Task 1: Gateway state machine lib + verify-gateway
 
 **Files:** Create `src/types/gateway.ts`, Create `src/lib/gateway.ts`, Create `scripts/verify-gateway.mjs`, Modify `package.json`.
