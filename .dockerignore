@@ -1,0 +1,24 @@
+# Build-context exclusions — the context is the PARENT repo so the knowledge
+# shelf (docs/, content/) ships inside the image. Everything heavy or secret
+# stays out: node_modules are rebuilt inside the image, .env* never enters.
+
+# VCS + secrets
+**/.git
+**/.env
+**/.env.*
+**/.env.local
+
+# Dependencies and build output (rebuilt in-image)
+**/node_modules
+**/.next
+**/dist
+
+# Runtime state (supplied by named volumes at runtime)
+open-carrusel/data
+open-carrusel/public/uploads
+
+# Unrelated workspace weight
+ai-service/target
+mocks/data
+**/*.log
+**/.DS_Store
