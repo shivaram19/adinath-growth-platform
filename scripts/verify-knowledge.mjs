@@ -61,10 +61,12 @@ if (index) {
     "docs/content-rotation.md",
     "docs/segment-dialects.md",
     "docs/research-backed-fundamentals.md",
+    "docs/customer-typologies.md",
+    "docs/customer-bonding.md",
   ];
   const present = new Set(index.entries.map((e) => e.path));
   const selected = ALWAYS.filter((p) => present.has(p)).sort();
-  // At least 3 of the 5 always-on sources must be indexed
+  // At least 3 of the 7 always-on sources must be indexed
   check(selected.length >= 3, "always-on chunk sources indexed",
     selected.length ? `selected: ${selected.join(", ")}` : "none of the always-on sources found");
 

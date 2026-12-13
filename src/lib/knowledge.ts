@@ -38,6 +38,8 @@ const ALWAYS_ON = [
   "docs/content-rotation.md",
   "docs/segment-dialects.md",
   "docs/research-backed-fundamentals.md",
+  "docs/customer-typologies.md",
+  "docs/customer-bonding.md",
 ];
 
 // Extra tags beyond the filename slug.
@@ -48,6 +50,8 @@ const TAG_MAP: Record<string, string[]> = {
   "docs/segment-dialects.md": ["segments", "personas"],
   "docs/audience-personas.md": ["personas", "segments"],
   "docs/research-backed-fundamentals.md": ["principles", "checklist"],
+  "docs/customer-typologies.md": ["customer", "typology", "personas", "messaging"],
+  "docs/customer-bonding.md": ["customer", "bonding", "loyalty", "retention"],
   "docs/design-perception.md": ["design", "distinctive-assets"],
   "docs/instagram-attention.md": ["attention", "hooks"],
 };
