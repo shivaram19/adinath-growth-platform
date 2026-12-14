@@ -1,12 +1,17 @@
 # Adinath Growth Platform — Infrastructure
 
 Self-hosted open-source growth stack for Adinath Yoga & Meditation Bengaluru.
-Design: `docs/superpowers/specs/` · Phase plan: `docs/superpowers/plans/`
+Design: `docs/superpowers/specs/` · Phase plan: `docs/superpowers/plans/` · ADRs: `docs/adr/`
+
+> **Single-repo decision (2026-12-14):** all functionalities live in this repository
+> (`adinath-growth-platform`). See `docs/adr/0001-single-repository-consolidation.md`.
+> The standalone `shivaram19/open-carrusel` repo is a read-only archive.
 
 ## Repo layout
 
 | Path | What it is |
 |---|---|
+| `open-carrusel/` | **Operator Studio** — Next.js carousel builder, AI chat (OpenAI), knowledge shelf, plugins, approval gateway, prompt lab, observatory, Docker image |
 | `docker-compose.yml` | Production stack (VPS): Twenty, Chatwoot, n8n, Evolution API, Postgres, Redis, Caddy |
 | `caddy/Caddyfile` | TLS reverse proxy (crm.*/chat.*/n8n.*/evo.*) |
 | `workflows/` | n8n workflow exports — the integration layer (checked into git, importable) |
@@ -15,6 +20,19 @@ Design: `docs/superpowers/specs/` · Phase plan: `docs/superpowers/plans/`
 | `scripts/` | Ops scripts (backup) |
 
 Phase 2 adds: `workflows/campaign-form-capture.json`, `nurture-drip.json`, `content-scheduler.json`, `post-attribution.json` (January campaign) and `npm run simulate2` (13 campaign-flow checks FR-1..FR-7).
+
+## Quick start — Operator Studio (single repo)
+
+```bash
+git clone https://github.com/shivaram19/adinath-growth-platform.git
+cd adinath-growth-platform/open-carrusel
+npm install
+# set OPENAI_API_KEY in .env.local
+npm run dev        # Studio at http://localhost:3000
+npm run doctor     # 8 verification suites
+```
+
+Oracle Always Free deployment: `open-carrusel/docs/deploy-oracle.md`.
 
 ## Quick start — local mock mode (no Docker required)
 
