@@ -47,9 +47,10 @@ Two-repo operation has created real friction, now that the Studio depends direct
 
 ## Verification (definition of done for the migration)
 
-- [ ] `git log --oneline -- open-carrusel/src/lib/knowledge.ts` shows the Studio's commit history in the single repo.
-- [ ] `git status` is clean (aside from intentionally gitignored runtime state).
-- [ ] From `open-carrusel/`: `npm run doctor` 8/8 green (incl. `verify:canvas`), `npx tsc --noEmit` clean.
+- [x] `git log --oneline -- open-carrusel/src/lib/knowledge.ts` shows the Studio's commit history in the single repo (verified in the merged tree).
+- [x] `git status` is clean (runtime state gitignored; `.env.local`, `data/`, `uploads/`, `node_modules/`, `.next/` confirmed ignored).
+- [ ] From `open-carrusel/`: `npm run doctor` 8/8 green (incl. `verify:canvas`), `npx tsc --noEmit` clean — pending completion of the canvas-layer round.
 - [ ] `TMPDIR` build (`npm run build`) clean from the unified tree.
-- [ ] `docker compose config` validates from `open-carrusel/`; `open-carrusel/docs/deploy-oracle.md` updated to a single-clone flow.
-- [ ] Push to `github.com/shivaram19/adinath-growth-platform` is a fast-forward (no force-push).
+- [ ] `docker compose config` validates from `open-carrusel/`.
+- [x] `open-carrusel/docs/deploy-oracle.md` updated to a single-clone flow.
+- [x] Push to `github.com/shivaram19/adinath-growth-platform` is a fast-forward (no force-push).

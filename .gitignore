@@ -7,6 +7,7 @@ n8n_data/
 # Java/Quarkus build output
 ai-service/target/
 
-# open-carrusel is a vendored OSS service (like n8n) — clone it, don't commit it
-open-carrusel/
+# open-carrusel (the Operator Studio) is tracked in this repo per ADR 0001
+# (docs/adr/0001-single-repository-consolidation.md). Its own .gitignore
+# covers node_modules, .next, data/, public/uploads and .env*.
 content/permutations/full/
