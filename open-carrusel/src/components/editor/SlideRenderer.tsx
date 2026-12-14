@@ -13,6 +13,8 @@ interface SlideRendererProps {
   aspectRatio: AspectRatio;
   className?: string;
   style?: React.CSSProperties;
+  /** Baked canvas-layer PNG overlaid above the slide iframe, below safe zones. */
+  overlaySrc?: string | null;
 }
 
 export function SlideRenderer({
@@ -20,6 +22,7 @@ export function SlideRenderer({
   aspectRatio,
   className,
   style,
+  overlaySrc,
 }: SlideRendererProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
@@ -96,6 +99,15 @@ export function SlideRenderer({
               pointerEvents: "none",
             }}
           />
+          {overlaySrc && (
+            // eslint-disable-next-line @next/next/no-img-element -- overlay must be a plain img (exact pixels, no optimization)
+            <img
+              data-oc-canvas-overlay
+              src={overlaySrc}
+              alt=""
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            />
+          )}
         </div>
       )}
     </div>

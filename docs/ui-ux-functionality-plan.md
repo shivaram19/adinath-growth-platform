@@ -66,6 +66,7 @@ Status: ✅ built (Phase 1) · 🔨 planned (phase number).
 | C6 | Export button | Carousel | — | — | ✅ gated (2026-12-09, `4541bb5`): server-side 409 with `requiredState` until approved; re-export allowed for regeneration |
 | C7 | Export confirmation naming "what happens next" (hand-off to content-scheduler n8n workflow) | Export event | Peak-end rule (Kahneman & Fredrickson 1993; Do, Rupert & Wolford 2003): the ending is what the operator remembers of the whole session | Designed ending | ✅ built (2026-12-09, `0d080d7`): dismissible panel naming the scheduler hand-off; export errors surface in the same slot (`97a83bc`) |
 | C8 | Pre-posting checklist surface (identity, hierarchy, one choice, voice, ending, CEP) | Carousel checklist | The 6-point checklist in `research-backed-fundamentals.md` §7, each point traceable to Aaker/Keller, Sharp, Hick, V9 docs, Kahneman, Romaniuk | — | ✅ built as operator attestation (2026-12-09): all 6 required server-side before approve (409 otherwise); Radix APG-compliant checkboxes; honest scope — code enforces the attestation, it does not judge design |
+| C9 | Freeform canvas layer per slide (text + image nodes edited in Konva, baked to PNG overlay) | Slide × CanvasLayerMeta (keyed by slideId, outside `slide.html`) | Direct manipulation beats recall-and-pray regeneration; Konva + react-konva MIT — the free engine under commercial Polotno; overlay PNG pulled pre-capture (`data-oc-canvas`) and sharp-composited because alpha compositing is associative | Recognition over recall (Nielsen #6) · Fitts/Hick — one toolbar, one canvas | ✅ built (2026-12-14, spec `docs/superpowers/plans/2026-12-13-canvas-layer.md`): Playwright add-text + add-image → save → reload-persistence → clear proof; full export PNG round-trip; `verify:canvas` (8th doctor) |
 
 ### 2.2 Plugin Gallery — extensions the operator can see before trusting
 
@@ -180,6 +181,8 @@ Each phase = its verify script green before the next starts. Each functionality 
 
 **New open items from the OpenAI swap:** no vision (reference images are shown to the operator but not sent to the model) · streamed tool-call `id` is synthesized if OpenAI omits it (unverified against a real omission — structural check only) · concurrent same-session requests are serialized by an in-process mutex (safe for single-operator local use; a multi-process host would need a file lock) · session history (incl. tool results) never inspected by the operator — Phase 5 observation surface.
 
+**Resolved 2026-12-14 (canvas-layer round):** per-slide freeform `CanvasLayer` — Konva + react-konva 19.2.0 (MIT, pinned exact because react-konva 19.3.x requires react ^19.3.0 while the app is on 19.2.4), `PUT/DELETE/GET /api/carousels/[id]/slides/[slideId]/canvas`, baked PNG at exact slide dims (Transformer detached pre-`toDataURL` so handles never bake in), preview overlay in `CarouselPreview` + `FullscreenPreview` (with `updatedAt` cache-buster), export compositing via the existing `data-oc-photo` sharp pattern (`data-oc-canvas` pulled pre-capture). `verify:canvas` added as the 8th doctor suite (scene↔PNG↔metadata + orphan checks). Also cleared pre-existing lint errors on touched files: `page.tsx` unused `SafeZoneOverlay` import and `CarouselPreview` render-phase ref read (now render-time compare-and-reset).
+
 ---
 
 ## 6. Granular component registry — each with its derived value
@@ -255,6 +258,20 @@ the current carousel.
 Aaker/Keller (identity), F-pattern (hierarchy), Hick (one choice), V9 docs (voice),
 peak-end (ending), Romaniuk (CEP). *Verify:* checklist state computed from carousel data;
 verify:gateway asserts approved ⇒ checklist complete.
+
+**`CanvasLayer`** (`src/components/editor/canvas/CanvasLayerEditor.tsx` + `CanvasToolbar.tsx`) ✅ (2026-12-14)
+Per-slide freeform overlay (text + image nodes), edited with a Konva Stage at exact
+slide dimensions, baked to PNG (`public/uploads/canvas/<slideId>.png`), with editable
+scene JSON in `data/canvas-layers/<slideId>.json`; rendered above the slide and below
+safe zones in previews, and sharp-composited into exports.
+*Value:* direct manipulation of the final artifact — "move this line up" / "stick our
+logo here" takes seconds instead of a full AI regeneration round-trip, and because the
+layer lives outside `slide.html`, regenerating the slide HTML can never silently destroy
+hand-placed decorations (prevented-loss channel). *Basis:* recognition over recall
+(Nielsen #6); Fitts/Hick (one toolbar, one canvas); Konva + react-konva MIT choice (the
+free engine under commercial Polotno). *Verify:* `verify:canvas` (8th doctor) checks
+scene↔PNG↔metadata coherence + orphans; Playwright save → reload → clear e2e; export
+PNG pixel check (overlay present; non-canvas slides take the unchanged code path).
 
 ### 6.2 Plugin Gallery components
 

@@ -3,12 +3,21 @@
 // id: er-00809c4b
 export type AspectRatio = "1:1" | "4:5" | "9:16";
 
+export interface CanvasLayerMeta {
+  pngUrl: string;
+  updatedAt: string;
+  /** Baked PNG pixel dimensions (optional for legacy layers). */
+  width?: number;
+  height?: number;
+}
+
 export interface Slide {
   id: string;
   html: string;
   previousVersions: string[];
   order: number;
   notes: string;
+  canvasLayer?: CanvasLayerMeta | null;
 }
 
 export interface ReferenceImage {

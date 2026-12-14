@@ -78,6 +78,11 @@ export function FullscreenPreview({
               html={slide.html}
               aspectRatio={aspectRatio}
               style={{ width: "100%", height: "100%", maxWidth: 800 }}
+              overlaySrc={
+                slide.canvasLayer
+                  ? `${slide.canvasLayer.pngUrl}?v=${encodeURIComponent(slide.canvasLayer.updatedAt)}`
+                  : null
+              }
             />
           )}
 

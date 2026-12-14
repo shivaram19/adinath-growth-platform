@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // id: er-00809c4b
 import { readDataSafe, writeData } from "./data";
+import { copyCanvasFiles, deleteCanvasFiles } from "./canvas-layer";
 import { generateId, now } from "./utils";
 import type { Carousel, CarouselsData, Slide, AspectRatio, ReferenceImage } from "@/types/carousel";
 import { MAX_SLIDES, MAX_VERSIONS } from "@/types/carousel";
@@ -65,15 +66,28 @@ export async function duplicateCarousel(id: string): Promise<Carousel | null> {
   const source = data.carousels.find((c) => c.id === id);
   if (!source) return null;
 
+  const copiedIds: string[] = [];
+  const slides: Slide[] = await Promise.all(
+    source.slides.map(async (s) => {
+      const newId = generateId();
+      const canvasLayer = s.canvasLayer
+        ? await copyCanvasFiles(s.id, newId, s.canvasLayer)
+        : null;
+      if (canvasLayer) copiedIds.push(newId);
+      return {
+        ...s,
+        id: newId,
+        previousVersions: [],
+        canvasLayer,
+      };
+    })
+  );
+
   const duplicate: Carousel = {
     ...source,
     id: generateId(),
     name: `${source.name} (copy)`,
-    slides: source.slides.map((s) => ({
-      ...s,
-      id: generateId(),
-      previousVersions: [],
-    })),
+    slides,
     referenceImages: [...(source.referenceImages || [])],
     chatSessionId: null,
     isTemplate: false,
@@ -82,7 +96,12 @@ export async function duplicateCarousel(id: string): Promise<Carousel | null> {
   };
 
   data.carousels.push(duplicate);
-  await save(data);
+  try {
+    await save(data);
+  } catch (err) {
+    await Promise.all(copiedIds.map((slideId) => deleteCanvasFiles(slideId)));
+    throw err;
+  }
   return duplicate;
 }
 
@@ -90,8 +109,9 @@ export async function deleteCarousel(id: string): Promise<boolean> {
   const data = await load();
   const idx = data.carousels.findIndex((c) => c.id === id);
   if (idx === -1) return false;
-  data.carousels.splice(idx, 1);
+  const [removed] = data.carousels.splice(idx, 1);
   await save(data);
+  await Promise.all(removed.slides.map((s) => deleteCanvasFiles(s.id)));
   return true;
 }
 
@@ -123,7 +143,7 @@ export async function addSlide(
 export async function updateSlide(
   carouselId: string,
   slideId: string,
-  updates: Partial<Pick<Slide, "html" | "notes">>
+  updates: Partial<Pick<Slide, "html" | "notes" | "canvasLayer">>
 ): Promise<Slide | null> {
   const data = await load();
   const carousel = data.carousels.find((c) => c.id === carouselId);
@@ -162,6 +182,7 @@ export async function deleteSlide(
   });
   carousel.updatedAt = now();
   await save(data);
+  await deleteCanvasFiles(slideId);
   return true;
 }
 

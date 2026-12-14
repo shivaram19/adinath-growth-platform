@@ -6,7 +6,8 @@
 import { useEffect, useState, useCallback, useRef, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2, Grid3X3, Bookmark, Maximize2, ShieldCheck, Activity } from "lucide-react";
+import { Trash2, Grid3X3, Bookmark, Maximize2, ShieldCheck, Activity, Brush } from "lucide-react";
+import dynamic from "next/dynamic";
 import { TopBar } from "@/components/layout/TopBar";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -21,9 +22,17 @@ import { PromptVersionBadge } from "@/components/prompts/PromptVersionBadge";
 import { GatewayRail, type GatewayView } from "@/components/editor/GatewayRail";
 import type { GatewayState } from "@/types/gateway";
 import { CaptionPanel } from "@/components/editor/CaptionPanel";
-import { SafeZoneOverlay } from "@/components/editor/SafeZoneOverlay";
 import { FullscreenPreview } from "@/components/editor/FullscreenPreview";
 import type { Carousel, AspectRatio } from "@/types/carousel";
+
+// Konva touches window at module scope — keep it out of SSR entirely.
+const CanvasLayerEditor = dynamic(
+  () =>
+    import("@/components/editor/canvas/CanvasLayerEditor").then(
+      (m) => m.CanvasLayerEditor
+    ),
+  { ssr: false }
+);
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -51,6 +60,7 @@ export default function CarouselEditorPage({ params }: PageProps) {
   const [streamEndCount, setStreamEndCount] = useState(0);
   const [showSafeZones, setShowSafeZones] = useState(false);
   const [showFullscreen, setShowFullscreen] = useState(false);
+  const [showCanvasEditor, setShowCanvasEditor] = useState(false);
 
   // Confirm dialog state
   const [confirmState, setConfirmState] = useState<{
@@ -314,6 +324,18 @@ export default function CarouselEditorPage({ params }: PageProps) {
         onActiveChange={setActiveSlide}
       />
 
+      {/* Canvas layer editor */}
+      <CanvasLayerEditor
+        open={showCanvasEditor}
+        onOpenChange={setShowCanvasEditor}
+        carouselId={id}
+        slideId={carousel.slides[activeSlide]?.id ?? null}
+        slideNumber={activeSlide + 1}
+        aspectRatio={carousel.aspectRatio}
+        onSaved={fetchCarousel}
+        onDeleted={fetchCarousel}
+      />
+
       {/* Confirm dialog */}
       <ConfirmDialog
         open={confirmState.open}
@@ -377,6 +399,18 @@ export default function CarouselEditorPage({ params }: PageProps) {
               title="Instagram safe zones"
             >
               <Grid3X3 className="h-3.5 w-3.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowCanvasEditor(true)}
+              className="text-muted-foreground"
+              aria-label="Edit canvas layer"
+              title="Canvas layer — freeform text & images"
+              data-oc-canvas-open
+            >
+              <Brush className="h-3.5 w-3.5" />
+              Canvas
             </Button>
             <Button
               variant="ghost"

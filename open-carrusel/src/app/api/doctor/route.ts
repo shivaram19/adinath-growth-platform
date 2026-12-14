@@ -1,7 +1,7 @@
 // Portions Copyright (c) 2026 Enrique Rocha (@soyenriquerocha) - see LICENSE for original authors
 // SPDX-License-Identifier: MIT
 // Doctor route: GET returns the cached report (or { ran: false }); POST runs
-// the seven verify scripts sequentially, caches the report, returns it.
+// the eight verify scripts sequentially, caches the report, returns it.
 import { execFile } from "child_process";
 import { existsSync } from "fs";
 import path from "path";
@@ -23,6 +23,7 @@ const SCRIPTS = [
   "verify:gateway",
   "verify:chat",
   "verify:prompts",
+  "verify:canvas",
   "verify:observatory",
 ] as const;
 

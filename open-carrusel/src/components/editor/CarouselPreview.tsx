@@ -3,7 +3,7 @@
 // id: er-00809c4b
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SlideRenderer } from "./SlideRenderer";
@@ -26,11 +26,11 @@ export function CarouselPreview({
   showSafeZones = false,
 }: CarouselPreviewProps) {
   const slide = slides[activeIndex];
-  const prevIndexRef = useRef(activeIndex);
-  const direction = activeIndex >= prevIndexRef.current ? 12 : -12;
-  useEffect(() => {
-    prevIndexRef.current = activeIndex;
-  }, [activeIndex]);
+  const [prevIndex, setPrevIndex] = useState(activeIndex);
+  if (prevIndex !== activeIndex) {
+    setPrevIndex(activeIndex);
+  }
+  const direction = activeIndex >= prevIndex ? 12 : -12;
 
   if (!slide) {
     return (
@@ -74,6 +74,11 @@ export function CarouselPreview({
             html={slide.html}
             aspectRatio={aspectRatio}
             style={{ width: "100%", height: "100%" }}
+            overlaySrc={
+              slide.canvasLayer
+                ? `${slide.canvasLayer.pngUrl}?v=${encodeURIComponent(slide.canvasLayer.updatedAt)}`
+                : null
+            }
           />
           <SafeZoneOverlay aspectRatio={aspectRatio} visible={showSafeZones} />
         </div>
